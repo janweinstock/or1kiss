@@ -24,7 +24,7 @@
 #define MSEC_PER_SEC    1000ull
 #define USEC_PER_MSEC   1000ull
 #define NSEC_PER_USEC   1000ull
-#define USEC_PER_SEC    USEC_PER_MSEC * MSEC_PER_SEC
+#define USEC_PER_SEC    (USEC_PER_MSEC * MSEC_PER_SEC)
 
 int gettimeofday_sim(struct timeval* tp) {
     unsigned long long cycles;

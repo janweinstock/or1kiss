@@ -23,8 +23,8 @@
 #define MSEC_PER_SEC    1000ull
 #define USEC_PER_MSEC   1000ull
 #define NSEC_PER_USEC   1000ull
-#define USEC_PER_SEC    USEC_PER_MSEC * MSEC_PER_SEC
-#define NSEC_PER_SEC    USEC_PER_SEC * NSEC_PER_USEC
+#define USEC_PER_SEC    (USEC_PER_MSEC * MSEC_PER_SEC)
+#define NSEC_PER_SEC    (USEC_PER_SEC * NSEC_PER_USEC)
 
 int clock_gettime(clockid_t clk_id, struct timespec *tp)
 {
