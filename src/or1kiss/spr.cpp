@@ -291,6 +291,11 @@ u32 or1k::get_spr(u32 reg, bool debug) const {
 void or1k::set_spr(u32 reg, u32 val, bool debug) {
     m_break_requested = true;
 
+    // Privilege level or page mappings might change, so make sure the
+    // next instruction fetch consults the MMU again.
+    m_virt_ipg = -1;
+    m_phys_ipg = -1;
+
     if (warn(!debug && !spr_check_access(reg, true, is_supervisor()),
              "illegal attempt to write to SPR %d", reg)) {
         return;
@@ -410,7 +415,7 @@ void or1k::set_spr(u32 reg, u32 val, bool debug) {
     /* Power Management group */
     case SPR_PMR:
         m_pmr = val;
-        doze();
+        m_break_requested = true; // dozing begins after this instruction
         return;
 
     /* PIC group */

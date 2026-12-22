@@ -30,13 +30,16 @@ step_result or1k::advance(unsigned int cycles) {
     if (unlikely(m_pic_sr & m_pic_mr))
         exception(EX_EXTERNAL);
 
-    // Check if we can sleep: doze() will advance the cycle counter until
-    // the first cycle we are not allowed to sleep anymore. Therefore it is
-    // possible that after a call to doze() the cycle counter reaches the
-    // limit and the loop below will not be entered.
-    doze();
-
     while (m_cycles < m_limit) {
+        // Check if we can sleep: doze() will advance the cycle counter until
+        // the first cycle we are not allowed to sleep anymore. Therefore it
+        // is possible that afterwards the cycle counter reaches the limit.
+        if (doze()) {
+            if (unlikely(m_pic_sr & m_pic_mr))
+                exception(EX_EXTERNAL);
+            continue;
+        }
+
         m_wp_event.hit = false;
         m_stop_requested = false;
         m_break_requested = false;
@@ -108,10 +111,12 @@ step_result or1k::advance(unsigned int cycles) {
     return STEP_OK;
 }
 
-void or1k::doze() {
+// Must not be called while executing an instruction, since waking up may
+// raise a tick timer exception.
+bool or1k::doze() {
     // Check if we are allowed to doze
     if (!(m_pmr & PMR_DME) || !(m_allow_sleep))
-        return;
+        return false;
 
     u64 cycles, skip = ~0ull;
     if (m_tick.enabled() && m_tick.irq_enabled())
@@ -126,8 +131,10 @@ void or1k::doze() {
         skip = min(skip, m_limit - m_cycles);
         m_cycles += skip;
         m_sleep_cycles += skip;
-        update_timer();
     }
+
+    update_timer();
+    return true;
 }
 
 bool or1k::transact(request& req) {

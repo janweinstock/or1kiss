@@ -340,7 +340,7 @@ private:
 
     step_result advance(unsigned int cycles);
 
-    void doze();
+    bool doze();
     bool transact(request& req);
     void exception(unsigned int type, u32 addr = 0);
     void do_trace(const instruction*);
