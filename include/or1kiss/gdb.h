@@ -48,9 +48,9 @@ private:
     env* m_env;
     elf* m_elf;
     rsp m_rsp;
-    bool m_detached;
+    std::atomic<bool> m_detached;
     bool m_show_warnings;
-    gdb_mode m_mode;
+    std::atomic<gdb_mode> m_mode;
     pthread_t m_thread;
 
     typedef void (gdb::*gdb_handler)(const char*);

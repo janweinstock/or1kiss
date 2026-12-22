@@ -162,8 +162,15 @@ void gdb::init() {
 
 void gdb::process_commands() {
     while (m_mode == GDB_MODE_HALTED) {
-        std::string command = m_rsp.recv();
-        if (!m_rsp.is_open()) {
+        std::string command;
+        try {
+            command = m_rsp.recv();
+        } catch (exception& ex) {
+            warning(ex.get_msg());
+            m_rsp.close();
+        }
+
+        if (!m_rsp.is_open() || m_mode == GDB_MODE_KILLED) {
             handle_detach(NULL);
             return;
         }
@@ -194,9 +201,11 @@ void gdb::handle_continue(const char* command) {
 
 void gdb::handle_detach(const char* command) {
     m_tlb.clear();
-    m_mode = GDB_MODE_RUNNING;
+    if (m_rsp.is_connected())
+        m_rsp.send("OK");
     m_detached = true;
-    m_rsp.send("OK");
+    if (m_mode != GDB_MODE_KILLED)
+        m_mode = GDB_MODE_RUNNING;
 }
 
 void gdb::handle_kill(const char* command) {
@@ -233,13 +242,13 @@ void gdb::handle_rcmd(const char* command) {
         u32 val = m_iss.get_spr(reg, true);
         char buf[9];
         char resp[17];
-        sprintf(buf, "%8x", val);
+        snprintf(buf, sizeof(buf), "%8x", val);
         for (int i = 0; buf[i] != '\0'; i++) {
             resp[2 * i + 0] = int2char(buf[i] >> 4);
             resp[2 * i + 1] = int2char(buf[i] & 0xf);
         }
         resp[16] = 0;
-        m_rsp.send(resp);
+        m_rsp.send(string(resp));
         return;
     }
 
@@ -316,11 +325,14 @@ void gdb::handle_reg_read_all(const char* command) {
     ss << std::setw(8) << m_iss.get_spr(SPR_NPC, true);
     ss << std::setw(8) << m_iss.get_spr(SPR_SR, true);
 
-    m_rsp.send(ss.str().c_str());
+    m_rsp.send(ss.str());
 }
 
 void gdb::handle_reg_write_all(const char* command) {
     const char* str = command + 1;
+    if (strlen(str) < 35 * 8)
+        OR1KISS_ERROR("error parsing command '%s'\n", command);
+
     for (unsigned int i = 0; i < 32; i++)
         m_iss.gpr[i] = str2int(str + i * 8, 8);
 
@@ -400,8 +412,11 @@ void gdb::handle_mem_write(const char* command) {
             num_bytes = page_remaining;
 
         // Convert byte values, respect endianess
-        for (unsigned int i = 0; i < num_bytes; i++)
-            buffer[i] = str2int(data++, 2);
+        if (strlen(data) < 2 * num_bytes)
+            OR1KISS_ERROR("error parsing command '%s'\n", command);
+
+        for (unsigned int i = 0; i < num_bytes; i++, data += 2)
+            buffer[i] = str2int(data, 2);
 
         // Write buffer to memory
         mem_write(phys_addr, buffer, num_bytes);
@@ -587,13 +602,33 @@ gdb::gdb(or1k& iss, elf* e, unsigned short port):
 }
 
 gdb::~gdb() {
-    /* Nothing to do */
+    // Wake up the gdb thread in case it is waiting for commands and wait
+    // until it has finished; it must not access this object afterwards.
+    m_mode = GDB_MODE_KILLED;
+    m_rsp.disconnect();
+    pthread_join(m_thread, NULL);
 }
 
 step_result gdb::step(unsigned int& cycles) {
     gdb_mode mode = m_mode;
     if (mode == GDB_MODE_KILLED)
         return m_iss.step(cycles);
+
+    // Without debugger, there is nobody to report breakpoints to, so drop
+    // whatever is left to not stall the simulation
+    if (m_detached) {
+        step_result result = m_iss.step(cycles);
+        if (result == STEP_BREAKPOINT || result == STEP_WATCHPOINT) {
+            for (u32 addr : m_iss.get_breakpoints())
+                m_iss.remove_breakpoint(addr);
+            for (const watchpoint& wp : m_iss.get_watchpoints_r())
+                m_iss.remove_watchpoint_r(wp.addr, wp.size);
+            for (const watchpoint& wp : m_iss.get_watchpoints_w())
+                m_iss.remove_watchpoint_w(wp.addr, wp.size);
+        }
+
+        return result == STEP_EXIT ? STEP_EXIT : STEP_OK;
+    }
 
     if (mode == GDB_MODE_STEPPING)
         cycles = 1;
@@ -609,6 +644,15 @@ step_result gdb::step(unsigned int& cycles) {
         m_mode = GDB_MODE_HALTED;
         m_rsp.send("S%02u", SIGTRAP);
         break;
+
+    case STEP_WATCHPOINT: {
+        watchpoint_event event = {};
+        m_iss.get_watchpoint_event(event);
+        m_mode = GDB_MODE_HALTED;
+        m_rsp.send("T%02u%s:%x;", SIGTRAP, event.iswr ? "watch" : "rwatch",
+                   event.addr);
+        break;
+    }
 
     case STEP_OK:
         if (mode == GDB_MODE_STEPPING) {
@@ -637,7 +681,7 @@ step_result gdb::run(unsigned int quantum) {
 }
 
 void gdb::listen() {
-    while (true) {
+    while (!m_detached) {
         switch (m_mode) {
         case GDB_MODE_RUNNING:
             check_signals();

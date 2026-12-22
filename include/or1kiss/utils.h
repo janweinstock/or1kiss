@@ -63,9 +63,9 @@ inline int char2int(char c) {
 
 // str2int reads the first n characters of string s and converts
 // them to integer using hex as base.
-inline int str2int(const char* s, int n) {
-    int val = 0;
-    for (const char* c = s + n - 1; c >= s; c--) {
+inline unsigned int str2int(const char* s, int n) {
+    unsigned int val = 0;
+    for (const char* c = s; c < s + n; c++) {
         val <<= 4;
         val |= char2int(*c);
     }
