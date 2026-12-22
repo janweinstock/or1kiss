@@ -126,6 +126,19 @@ bin/or1kiss -e sw/coremark.elf
 ```
 The simulator forwards the exit code of the simulated program.
 
+The regular sample programs are kept short, since they are also used as tests
+and therefore do not run long enough to report valid benchmark results. Use
+their long running variants for benchmarking instead:
+```
+bin/or1kiss -e sw/dhrystone-long.elf
+bin/or1kiss -e sw/whetstone-long.elf
+bin/or1kiss -e sw/coremark-long.elf
+```
+Alternatively, run all three using the `benchmark` target:
+```
+cmake --build --preset gcc-release --target benchmark
+```
+
 For example, the output for `coremark` should look similar to this:
 ```
 2K performance run parameters for coremark.
