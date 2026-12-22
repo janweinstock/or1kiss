@@ -377,8 +377,8 @@ void or1k::exception(unsigned int type, u32 addr) {
     case EX_SYSCALL:
     case EX_FP:
         m_expc = m_next_pc + 4;
-        if (is_jump_insn)
-            m_expc = m_jump_target;
+        if (is_delay_insn)
+            m_expc = m_prev_pc; // restart at the jump
         break;
 
     case EX_TICK_TIMER:
