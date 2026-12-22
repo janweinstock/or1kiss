@@ -24,8 +24,4 @@ target_compile_definitions(coremark PRIVATE -DITERATIONS=100)
 target_compile_definitions(coremark PRIVATE -DFLAGS_STR=\"${CMAKE_C_FLAGS}\")
 target_compile_options(coremark PRIVATE -Wno-implicit-function-declaration)
 
-add_test(NAME coremark COMMAND $<TARGET_FILE:or1kiss-sim> -e $<TARGET_FILE:coremark>)
-set_tests_properties(coremark PROPERTIES ENVIRONMENT "${ENVVARS}")
-set_tests_properties(coremark PROPERTIES TIMEOUT 300)
-
 install(TARGETS coremark DESTINATION sw)

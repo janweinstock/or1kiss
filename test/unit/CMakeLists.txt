@@ -1,8 +1,6 @@
-#!/bin/bash -e
-
  ##############################################################################
  #                                                                            #
- # Copyright 2022 Jan Henrik Weinstock                                        #
+ # Copyright 2026 Jan Henrik Weinstock                                        #
  #                                                                            #
  # Licensed under the Apache License, Version 2.0 (the "License");            #
  # you may not use this file except in compliance with the License.           #
@@ -18,25 +16,17 @@
  #                                                                            #
  ##############################################################################
 
-home="$(cd $(dirname $(dirname ${BASH_SOURCE[0]})) &>/dev/null && pwd)"
 
-bindir=$home/BUILD
-builds=$@
+macro(or1kiss_unit_test test)
+    add_executable(${test} ${test}.cpp)
+    target_link_libraries(${test} or1kiss gtest gmock gtest_main)
+    target_include_directories(${test} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(${test} PRIVATE ${MWR_COMPILER_WARN_FLAGS})
+    set_target_properties(${test} PROPERTIES CXX_CLANG_TIDY "${OR1KISS_LINTER}")
+    set_target_properties(${test} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin)
+    add_test(NAME unit/${test} COMMAND ${test})
+    set_tests_properties(unit/${test} PROPERTIES ENVIRONMENT "${OR1KISS_ENVVAR}")
+    set_tests_properties(unit/${test} PROPERTIES TIMEOUT 60)
+endmacro()
 
-[ -z "$builds" ] && builds="DEBUG RELEASE ASAN"
-
-for type in $builds; do (
-    prefix=$home/BUILD/$type
-    build=$prefix/.BUILD
-
-    cmake -B $build -G Ninja                 \
-          -DCMAKE_BUILD_TYPE=$type           \
-          -DCMAKE_INSTALL_PREFIX=$prefix     \
-          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-          -DOR1KISS_BUILD_SIM=ON             \
-          -DOR1KISS_BUILD_SW=ON              \
-          $home
-
-    cmake --build $build -j $(nproc) -- install
-) done
-
+or1kiss_unit_test(version)

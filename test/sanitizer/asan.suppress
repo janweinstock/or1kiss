@@ -1,8 +1,6 @@
-#!/bin/bash -e
-
  ##############################################################################
  #                                                                            #
- # Copyright 2022 Jan Henrik Weinstock                                        #
+ # Copyright 2026 Jan Henrik Weinstock                                        #
  #                                                                            #
  # Licensed under the Apache License, Version 2.0 (the "License");            #
  # you may not use this file except in compliance with the License.           #
@@ -18,7 +16,5 @@
  #                                                                            #
  ##############################################################################
 
-home="$(cd $(dirname $(dirname ${BASH_SOURCE[0]} )) &>/dev/null && pwd)"
-headers=$(find $home/src/ $home/include/ -name '*.h')
-sources=$(find $home/src/ $home/include/ -name '*.cpp')
-exec clang-format --Werror $headers $sources $@
+
+# Address-Sanitizer suppression file

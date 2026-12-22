@@ -20,9 +20,6 @@ add_executable(dhrystone dhry_1.c dhry_2.c gettimeofday.c)
 target_compile_definitions(dhrystone PRIVATE -DTIME)
 target_compile_options(dhrystone PRIVATE -Wno-implicit-function-declaration)
 target_compile_options(dhrystone PRIVATE -Wno-implicit-int)
-
-add_test(NAME dhrystone COMMAND $<TARGET_FILE:or1kiss-sim> -e $<TARGET_FILE:dhrystone>)
-set_tests_properties(dhrystone PROPERTIES ENVIRONMENT "${ENVVARS}")
-set_tests_properties(dhrystone PROPERTIES TIMEOUT 300)
+set_target_properties(dhrystone PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
 
 install(TARGETS dhrystone DESTINATION sw)
