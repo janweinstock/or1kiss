@@ -456,8 +456,15 @@ public:
         cpu.allow_sleep(false);
     }
 
+    // drops instructions that have already been decoded from the cache
+    void invalidate(u32 addr, u32 size = 4) {
+        for (u32 off = 0; off < size; off += 32)
+            cpu.set_spr(or1kiss::SPR_ICBIR, addr + off, true);
+    }
+
     void load(const std::vector<u32>& program, u32 addr = RESET_VECTOR) {
         env.load(addr, program);
+        invalidate(addr, program.size() * 4);
     }
 
     or1kiss::step_result step(unsigned int n = 1) {
@@ -473,6 +480,7 @@ public:
     // executes a single instruction with the processor in its current state
     or1kiss::step_result exec(u32 insn) {
         env.write32(pc(), insn);
+        invalidate(pc());
         return step();
     }
 
