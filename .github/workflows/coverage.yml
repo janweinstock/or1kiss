@@ -34,7 +34,7 @@ jobs:
               --print-summary BUILD/gcc-coverage/.BUILD
 
     - name: Upload Coverage Report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: '!cancelled()'
       with:
         retention-days: 7
@@ -42,7 +42,7 @@ jobs:
         path: ${{github.event.repository.name}}-coverage-report/
 
     - name: Upload Logs
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: '!cancelled()'
       with:
         name: ${{github.event.repository.name}}-logs-gcc-coverage
