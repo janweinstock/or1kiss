@@ -55,6 +55,13 @@ add_library(or1kiss STATIC
             ${src}/or1kiss/tracing.cpp)
 
 target_compile_options(or1kiss PRIVATE ${MWR_COMPILER_WARN_FLAGS})
+
+# floating point instructions depend on the rounding mode of the host
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set_source_files_properties(${src}/or1kiss/execute.cpp PROPERTIES
+                                COMPILE_OPTIONS "-frounding-math")
+endif()
+
 target_compile_features(or1kiss PUBLIC cxx_std_17)
 target_include_directories(or1kiss PUBLIC ${inc})
 target_include_directories(or1kiss PUBLIC ${gen})

@@ -111,18 +111,23 @@ inline void stl_remove_erase_if(V& v, PRED p) {
 // stl_make_str builds a std::string object from a printf like
 // variable length argument list.
 inline std::string stl_make_str(const char* fmt, ...) {
+    if (fmt == NULL)
+        return std::string();
+
     va_list args;
     va_start(args, fmt);
-    std::size_t sz = std::vsnprintf(NULL, 0, fmt, args) + 1;
+    int len = std::vsnprintf(NULL, 0, fmt, args);
     va_end(args);
 
-    char* str = new char[sz];
+    if (len <= 0)
+        return std::string();
+
+    std::string result(len + 1, '\0');
     va_start(args, fmt);
-    std::vsnprintf(str, sz, fmt, args);
+    std::vsnprintf(&result[0], result.size(), fmt, args);
     va_end(args);
 
-    std::string result(str);
-    delete[] str;
+    result.resize(len);
     return result;
 }
 

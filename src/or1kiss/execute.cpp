@@ -18,6 +18,13 @@
 
 #include "or1kiss/or1k.h"
 
+// Floating point instructions change the rounding mode and inspect the
+// exception flags of the host, so the compiler must not move floating point
+// operations around or evaluate them at compile time.
+#if defined(__clang__)
+#pragma STDC FENV_ACCESS ON
+#endif
+
 namespace or1kiss {
 
 void or1k::execute_orbis32_mfspr(instruction* ci) {
