@@ -36,13 +36,13 @@ void tick::update(u64 delta) {
     u64 cur = current();
 
     bool irq_enabled = m_ttmr & TM_IE;
-    bool irq_set     = false;
+    bool irq_set = false;
 
     switch (mode) {
     case TM_RS:
         if (cur < lim && cur + delta >= lim) {
             irq_set = true;
-            m_ttcr  = 0;
+            m_ttcr = 0;
         } else {
             m_ttcr += delta;
         }
@@ -51,7 +51,7 @@ void tick::update(u64 delta) {
     case TM_OS:
         if (cur < lim && cur + delta >= lim) {
             m_done = irq_set = true;
-            m_ttcr           = lim;
+            m_ttcr = lim;
         } else {
             m_ttcr += delta;
         }

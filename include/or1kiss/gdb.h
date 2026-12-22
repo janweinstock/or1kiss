@@ -98,7 +98,7 @@ public:
     gdb(or1k& sim, elf* e, unsigned short port);
     virtual ~gdb();
 
-    gdb()           = delete;
+    gdb() = delete;
     gdb(const gdb&) = delete;
 
     bool is_connected() const { return m_rsp.is_open(); }

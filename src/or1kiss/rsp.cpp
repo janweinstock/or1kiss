@@ -53,15 +53,15 @@ void rsp::open(unsigned short port) {
         OR1KISS_ERROR("Cannot open socket (%s)", strerror(errno));
 
     // Set SO_REUSEADDR on m_socket
-    int yes      = 1;
+    int yes = 1;
     socklen_t sz = sizeof(yes);
     if (setsockopt(m_socket, SOL_SOCKET, SO_REUSEADDR, &yes, sz) == -1)
         OR1KISS_ERROR("setsockopt failed (%s)", strerror(errno));
 
     // Bind port to socket
-    m_addr.sin_family      = AF_INET;
+    m_addr.sin_family = AF_INET;
     m_addr.sin_addr.s_addr = INADDR_ANY;
-    m_addr.sin_port        = htons(port);
+    m_addr.sin_port = htons(port);
     if (bind(m_socket, (struct sockaddr*)&m_addr, sizeof(m_addr)) == -1)
         OR1KISS_ERROR("Cannot bind socket (%s)", strerror(errno));
 
@@ -73,7 +73,7 @@ void rsp::open(unsigned short port) {
     std::cout << "or1kiss: listening on port " << port << "... " << std::flush;
 
     // Accept client on socket
-    socklen_t addrlen      = sizeof(struct sockaddr_in);
+    socklen_t addrlen = sizeof(struct sockaddr_in);
     struct sockaddr* paddr = reinterpret_cast<struct sockaddr*>(&m_addr);
     if ((m_connection = accept(m_socket, paddr, &addrlen)) == -1)
         OR1KISS_ERROR("Error connecting to client (%s)", strerror(errno));
@@ -93,7 +93,7 @@ void rsp::close() {
         ::close(m_connection);
         ::close(m_socket);
         m_connection = -1;
-        m_socket     = -1;
+        m_socket = -1;
     }
 }
 
@@ -104,7 +104,7 @@ bool rsp::peek() {
     FD_ZERO(&in);
     FD_SET(m_connection, &in);
 
-    timeout.tv_sec  = 0;
+    timeout.tv_sec = 0;
     timeout.tv_usec = 0;
 
     return select(m_connection + 1, &in, NULL, NULL, &timeout) > 0;
@@ -149,7 +149,7 @@ string rsp::recv() {
         switch (ch) {
         case '$':
             checksum = 0;
-            idx      = 0;
+            idx = 0;
             break;
 
         case '#':
@@ -163,7 +163,7 @@ string rsp::recv() {
             return cmd;
 
         default:
-            checksum      = (checksum + ch) & 0xff;
+            checksum = (checksum + ch) & 0xff;
             packet[idx++] = ch;
             break;
         }
@@ -177,8 +177,8 @@ void rsp::send(const string& s) {
     if (m_connection == -1)
         OR1KISS_ERROR("No socket connection established");
 
-    int len      = 0;
-    int sum      = checksum(s.c_str());
+    int len = 0;
+    int sum = checksum(s.c_str());
     char* packet = new char[s.length() + 5];
 
     // Set initial command symbol
@@ -212,13 +212,13 @@ void rsp::send(const char* fmt, ...) {
     va_end(args);
 
     char* packet = new char[len + 4];
-    packet[0]    = '$';
+    packet[0] = '$';
 
     va_start(args, fmt);
     std::vsnprintf(packet + 1, len + 1, fmt, args);
     va_end(args);
 
-    int sum         = checksum(packet + 1);
+    int sum = checksum(packet + 1);
     packet[len + 1] = '#';
     packet[len + 2] = int2char((sum >> 4) & 0xf);
     packet[len + 3] = int2char((sum >> 0) & 0xf);

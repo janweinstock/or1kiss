@@ -192,7 +192,7 @@ static string imm_i(u32 insn) {
 
 static string imm_i2(u32 insn) {
     u16 temp = (bits32(insn, 25, 21) << 11) | (bits32(insn, 10, 0) << 0);
-    s16 imm  = static_cast<s16>(temp);
+    s16 imm = static_cast<s16>(temp);
     std::stringstream ss;
     if (imm >= 0)
         ss << "0x" << std::hex << imm;

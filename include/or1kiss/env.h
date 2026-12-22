@@ -30,14 +30,14 @@ namespace or1kiss {
 
 enum response {
     RESP_SUCCESS = 0, // OK response
-    RESP_FAILED  = 1, // access failed: not atomic
-    RESP_ERROR   = -1 // access failed: bus error
+    RESP_FAILED = 1,  // access failed: not atomic
+    RESP_ERROR = -1   // access failed: bus error
 };
 
 enum word_size {
-    SIZE_BYTE       = 1 << 0,
-    SIZE_HALFWORD   = 1 << 1,
-    SIZE_WORD       = 1 << 2,
+    SIZE_BYTE = 1 << 0,
+    SIZE_HALFWORD = 1 << 1,
+    SIZE_WORD = 1 << 2,
     SIZE_DOUBLEWORD = 1 << 3,
 };
 
@@ -210,7 +210,7 @@ public:
     // the port will handle all the necessary endianess conversion for you.
     env(endian e);
     env(const env&) = delete;
-    virtual ~env()  = default;
+    virtual ~env() = default;
 
     virtual u64 sleep(u64 cycles) { return 0; }
     virtual response transact(const request& req) = 0;
@@ -239,9 +239,9 @@ inline void env::set_data_ptr(unsigned char* ptr, u32 start, u32 end,
                               u64 cycles) {
     if (start > end)
         OR1KISS_ERROR("invalid range specified %u..%u", start, end);
-    m_data_ptr    = ptr;
-    m_data_start  = start;
-    m_data_end    = end;
+    m_data_ptr = ptr;
+    m_data_start = start;
+    m_data_end = end;
     m_data_cycles = cycles;
 }
 
@@ -249,9 +249,9 @@ inline void env::set_insn_ptr(unsigned char* ptr, u32 start, u32 end,
                               u64 cycles) {
     if (start > end)
         OR1KISS_ERROR("invalid range specified %u..%u", start, end);
-    m_insn_ptr    = ptr;
-    m_insn_start  = start;
-    m_insn_end    = end;
+    m_insn_ptr = ptr;
+    m_insn_start = start;
+    m_insn_end = end;
     m_insn_cycles = cycles;
 }
 
@@ -288,9 +288,9 @@ inline bool env::read(u32 addr, T& val, u64& cycles) {
     request req;
     req.set_dmem();
     req.set_read();
-    req.addr   = addr;
-    req.data   = &val;
-    req.size   = sizeof(val);
+    req.addr = addr;
+    req.data = &val;
+    req.size = sizeof(val);
     req.cycles = 0;
 
     response rs = convert_and_transact(req);
@@ -310,10 +310,10 @@ inline bool env::read_dbg(u32 addr, T& val) {
     req.set_dmem();
     req.set_read();
     req.set_debug();
-    req.addr    = addr;
-    req.data    = &val;
-    req.size    = sizeof(val);
-    req.cycles  = 0;
+    req.addr = addr;
+    req.data = &val;
+    req.size = sizeof(val);
+    req.cycles = 0;
     response rs = convert_and_transact(req);
     return rs == RESP_SUCCESS;
 }
@@ -323,9 +323,9 @@ inline bool env::write(u32 addr, const T& val, u64& cycles) {
     request req;
     req.set_dmem();
     req.set_write();
-    req.addr   = addr;
-    req.data   = &val;
-    req.size   = sizeof(val);
+    req.addr = addr;
+    req.data = &val;
+    req.size = sizeof(val);
     req.cycles = 0;
 
     response rs = convert_and_transact(req);
@@ -339,9 +339,9 @@ inline bool env::write_dbg(u32 addr, const T& val) {
     req.set_dmem();
     req.set_write();
     req.set_debug();
-    req.addr   = addr;
-    req.data   = &val;
-    req.size   = sizeof(val);
+    req.addr = addr;
+    req.data = &val;
+    req.size = sizeof(val);
     req.cycles = 0;
 
     response rs = convert_and_transact(req);

@@ -425,7 +425,7 @@ void or1k::decode_orbis32_mfspr(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 k = bits32(m_insn, 15, 0);
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->dest = gpr + d;
@@ -437,7 +437,7 @@ void or1k::decode_orbis32_mtspr(instruction* ci) {
     u32 b = bits32(m_insn, 15, 11);
     u32 k = (bits32(m_insn, 25, 21) << 11) | (bits32(m_insn, 10, 0) << 0);
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->src1 = gpr + b;
     ci->src2 = &ci->imm;
     ci->dest = gpr + a;
@@ -448,7 +448,7 @@ void or1k::decode_orbis32_movhi(instruction* ci) {
     u32 d = bits32(m_insn, 25, 21);
     u32 k = bits32(m_insn, 15, 0) << 16;
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_movhi;
 }
@@ -456,7 +456,7 @@ void or1k::decode_orbis32_movhi(instruction* ci) {
 void or1k::decode_orbis32_nop(instruction* ci) {
     u32 k = bits32(m_insn, 15, 0);
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->src1 = gpr + 3;
     ci->exec = &or1k::execute_orbis32_nop;
 }
@@ -464,21 +464,21 @@ void or1k::decode_orbis32_nop(instruction* ci) {
 void or1k::decode_orbis32_bf(instruction* ci) {
     u32 n = bits32(m_insn, 25, 0);
 
-    ci->imm  = sign_extend32(n << 2, 27);
+    ci->imm = sign_extend32(n << 2, 27);
     ci->exec = &or1k::execute_orbis32_bf;
 }
 
 void or1k::decode_orbis32_bnf(instruction* ci) {
     u32 n = bits32(m_insn, 25, 0);
 
-    ci->imm  = sign_extend32(n << 2, 27);
+    ci->imm = sign_extend32(n << 2, 27);
     ci->exec = &or1k::execute_orbis32_bnf;
 }
 
 void or1k::decode_orbis32_j(instruction* ci) {
     u32 n = bits32(m_insn, 25, 0);
 
-    ci->imm  = sign_extend32(n << 2, 27);
+    ci->imm = sign_extend32(n << 2, 27);
     ci->src1 = NULL;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_jump_rel;
@@ -495,7 +495,7 @@ void or1k::decode_orbis32_jr(instruction* ci) {
 void or1k::decode_orbis32_jal(instruction* ci) {
     u32 n = bits32(m_insn, 25, 0);
 
-    ci->imm  = sign_extend32(n << 2, 27);
+    ci->imm = sign_extend32(n << 2, 27);
     ci->src1 = gpr + 9;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_jump_rel;
@@ -514,7 +514,7 @@ void or1k::decode_orbis32_lwa(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_lwa;
@@ -525,7 +525,7 @@ void or1k::decode_orbis32_lwz(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_lw;
@@ -536,7 +536,7 @@ void or1k::decode_orbis32_lws(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_lw;
@@ -547,7 +547,7 @@ void or1k::decode_orbis32_lhz(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_lhz;
@@ -558,7 +558,7 @@ void or1k::decode_orbis32_lhs(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_lhs;
@@ -569,7 +569,7 @@ void or1k::decode_orbis32_lbz(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_lbz;
@@ -580,7 +580,7 @@ void or1k::decode_orbis32_lbs(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_lbs;
@@ -591,7 +591,7 @@ void or1k::decode_orbis32_swa(instruction* ci) {
     u32 b = bits32(m_insn, 15, 11);
     u32 i = (bits32(m_insn, 25, 21) << 11) | (bits32(m_insn, 10, 0) << 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = gpr + b;
     ci->exec = &or1k::execute_orbis32_swa;
@@ -602,7 +602,7 @@ void or1k::decode_orbis32_sw(instruction* ci) {
     u32 b = bits32(m_insn, 15, 11);
     u32 i = (bits32(m_insn, 25, 21) << 11) | (bits32(m_insn, 10, 0) << 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = gpr + b;
     ci->exec = &or1k::execute_orbis32_sw;
@@ -613,7 +613,7 @@ void or1k::decode_orbis32_sh(instruction* ci) {
     u32 b = bits32(m_insn, 15, 11);
     u32 i = (bits32(m_insn, 25, 21) << 11) | (bits32(m_insn, 10, 0) << 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = gpr + b;
     ci->exec = &or1k::execute_orbis32_sh;
@@ -624,7 +624,7 @@ void or1k::decode_orbis32_sb(instruction* ci) {
     u32 b = bits32(m_insn, 15, 11);
     u32 i = (bits32(m_insn, 25, 21) << 11) | (bits32(m_insn, 10, 0) << 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = gpr + b;
     ci->exec = &or1k::execute_orbis32_sb;
@@ -890,7 +890,7 @@ void or1k::decode_orbis32_addi(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -902,7 +902,7 @@ void or1k::decode_orbis32_addic(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 m = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(m, 15);
+    ci->imm = sign_extend32(m, 15);
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -914,7 +914,7 @@ void or1k::decode_orbis32_andi(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 k = bits32(m_insn, 15, 0);
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -926,7 +926,7 @@ void or1k::decode_orbis32_ori(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 k = bits32(m_insn, 15, 0);
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -938,7 +938,7 @@ void or1k::decode_orbis32_xori(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -950,7 +950,7 @@ void or1k::decode_orbis32_rori(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 l = bits32(m_insn, 5, 0);
 
-    ci->imm  = l;
+    ci->imm = l;
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -962,7 +962,7 @@ void or1k::decode_orbis32_slli(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 l = bits32(m_insn, 5, 0);
 
-    ci->imm  = l;
+    ci->imm = l;
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -974,7 +974,7 @@ void or1k::decode_orbis32_srli(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 l = bits32(m_insn, 5, 0);
 
-    ci->imm  = l;
+    ci->imm = l;
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -986,7 +986,7 @@ void or1k::decode_orbis32_srai(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 l = bits32(m_insn, 5, 0);
 
-    ci->imm  = l;
+    ci->imm = l;
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -998,7 +998,7 @@ void or1k::decode_orbis32_muli(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->dest = gpr + d;
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
@@ -1099,7 +1099,7 @@ void or1k::decode_orbis32_sfeqi(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &(ci->imm);
     ci->exec = &or1k::execute_orbis32_sfeq;
@@ -1109,7 +1109,7 @@ void or1k::decode_orbis32_sfnei(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfne;
@@ -1119,7 +1119,7 @@ void or1k::decode_orbis32_sfgtui(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfgtu;
@@ -1129,7 +1129,7 @@ void or1k::decode_orbis32_sfgeui(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfgeu;
@@ -1139,7 +1139,7 @@ void or1k::decode_orbis32_sfltui(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfltu;
@@ -1149,7 +1149,7 @@ void or1k::decode_orbis32_sfleui(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfleu;
@@ -1159,7 +1159,7 @@ void or1k::decode_orbis32_sfgtsi(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfgts;
@@ -1169,7 +1169,7 @@ void or1k::decode_orbis32_sfgesi(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfges;
@@ -1179,7 +1179,7 @@ void or1k::decode_orbis32_sfltsi(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sflts;
@@ -1189,7 +1189,7 @@ void or1k::decode_orbis32_sflesi(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_sfles;
@@ -1208,7 +1208,7 @@ void or1k::decode_orbis32_maci(instruction* ci) {
     u32 a = bits32(m_insn, 20, 16);
     u32 i = bits32(m_insn, 15, 0);
 
-    ci->imm  = sign_extend32(i, 15);
+    ci->imm = sign_extend32(i, 15);
     ci->src1 = gpr + a;
     ci->src2 = &ci->imm;
     ci->exec = &or1k::execute_orbis32_mac;
@@ -1251,14 +1251,14 @@ void or1k::decode_orbis32_macrc(instruction* ci) {
 void or1k::decode_orbis32_sys(instruction* ci) {
     u32 k = bits32(m_insn, 15, 0);
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->exec = &or1k::execute_orbis32_sys;
 }
 
 void or1k::decode_orbis32_trap(instruction* ci) {
     u32 k = bits32(m_insn, 15, 0);
 
-    ci->imm  = k;
+    ci->imm = k;
     ci->exec = &or1k::execute_orbis32_trap;
 }
 

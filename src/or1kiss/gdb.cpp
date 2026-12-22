@@ -194,7 +194,7 @@ void gdb::handle_continue(const char* command) {
 
 void gdb::handle_detach(const char* command) {
     m_tlb.clear();
-    m_mode     = GDB_MODE_RUNNING;
+    m_mode = GDB_MODE_RUNNING;
     m_detached = true;
     m_rsp.send("OK");
 }
@@ -218,7 +218,7 @@ void gdb::handle_query(const char* command) {
 
 void gdb::handle_rcmd(const char* command) {
     const char* cmd = command + strlen("qRcmd,");
-    int len         = strlen(cmd);
+    int len = strlen(cmd);
     if (len & 0x1)
         OR1KISS_ERROR("RCMD length not a multiple of 2 (%d)", len);
 
@@ -630,7 +630,7 @@ step_result gdb::run(unsigned int quantum) {
     unsigned int steps;
     while (sr == STEP_OK) {
         steps = quantum;
-        sr    = step(steps);
+        sr = step(steps);
     }
 
     return sr;

@@ -29,7 +29,7 @@ namespace or1kiss {
 enum timer_mode {
     TM_IP = 1 << 28, /* Interrupt Pending */
     TM_IE = 1 << 29, /* Interrupt Enabled */
-    TM_D  = 0 << 30, /* Timer Disabled */
+    TM_D = 0 << 30,  /* Timer Disabled */
     TM_RS = 1 << 30, /* Timer Mode Restart */
     TM_OS = 2 << 30, /* Timer Mode One-Shot */
     TM_CT = 3 << 30  /* Timer Mode Continue */

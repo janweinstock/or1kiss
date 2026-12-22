@@ -64,7 +64,7 @@ response env::convert_and_transact(request& req) {
 
     // Convert host endian to simulation endian
     if (conversion_necessary) {
-        tmp      = (req.size > sizeof(buf)) ? malloc(req.size) : &buf;
+        tmp = (req.size > sizeof(buf)) ? malloc(req.size) : &buf;
         req.data = memcpyswp(tmp, org, req.size);
     }
 

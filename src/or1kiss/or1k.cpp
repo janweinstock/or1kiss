@@ -37,8 +37,8 @@ step_result or1k::advance(unsigned int cycles) {
     doze();
 
     while (m_cycles < m_limit) {
-        m_wp_event.hit    = false;
-        m_stop_requested  = false;
+        m_wp_event.hit = false;
+        m_stop_requested = false;
         m_break_requested = false;
 
         u64 limit = min(m_limit, next_breakpoint());
@@ -74,7 +74,7 @@ step_result or1k::advance(unsigned int cycles) {
 
             if (unlikely(m_instructions == m_jump_insn)) {
                 m_next_pc = m_jump_target;
-                limit     = min(limit, next_breakpoint());
+                limit = min(limit, next_breakpoint());
             }
 
             // Check if an instruction wanted to exit
@@ -154,7 +154,7 @@ bool or1k::transact(request& req) {
         }
 
         if (unlikely(hit)) {
-            m_wp_event.hit  = true;
+            m_wp_event.hit = true;
             m_wp_event.addr = req.addr;
             m_wp_event.size = req.size;
             m_wp_event.iswr = req.is_write();
@@ -235,7 +235,7 @@ bool or1k::transact(request& req) {
 instruction* or1k::fetch() {
     // Fetch instruction from memory
     m_ireq.set_supervisor(is_supervisor());
-    m_ireq.addr   = m_next_pc;
+    m_ireq.addr = m_next_pc;
     m_ireq.cycles = 0;
 
     // Perform address translation if MMU is active
@@ -345,7 +345,7 @@ void or1k::exception(unsigned int type, u32 addr) {
     if ((type == EX_TICK_TIMER) && !(m_status & SR_TEE))
         return;
 
-    bool is_jump_insn  = (m_instructions == (m_jump_insn - 1));
+    bool is_jump_insn = (m_instructions == (m_jump_insn - 1));
     bool is_delay_insn = (m_instructions == (m_jump_insn - 0));
 
     // Determine exception pc
@@ -385,10 +385,10 @@ void or1k::exception(unsigned int type, u32 addr) {
         OR1KISS_ERROR("Unknown exception (%u)", type);
     }
 
-    m_jump_insn = 0;        // Cancel any outstanding jumps
-    m_exea      = addr;     // Remember exception address
-    m_exsr      = m_status; // Save supervisor register
-    m_status |= SR_SM;      // Switch to supervisor mode
+    m_jump_insn = 0;   // Cancel any outstanding jumps
+    m_exea = addr;     // Remember exception address
+    m_exsr = m_status; // Save supervisor register
+    m_status |= SR_SM; // Switch to supervisor mode
     if (is_delay_insn)
         m_status |= SR_DSX;
 
@@ -471,7 +471,7 @@ u64 or1k::next_breakpoint() const {
     u64 next = 0xffffffffull;
     for (unsigned int i = m_breakpoints.size(); i != 0; i--) {
         u64 until = (m_breakpoints[i - 1] - m_next_pc) / 4;
-        next      = min(next, until);
+        next = min(next, until);
     }
 
     return next + m_cycles;
@@ -562,16 +562,16 @@ or1k::or1k(env* e, decode_cache_size size):
     m_dreq.set_dmem();
 
     // Setup decode table
-    m_decode_table[ORBIS32_NOP]   = &or1k::decode_orbis32_nop;
+    m_decode_table[ORBIS32_NOP] = &or1k::decode_orbis32_nop;
     m_decode_table[ORBIS32_MFSPR] = &or1k::decode_orbis32_mfspr;
     m_decode_table[ORBIS32_MTSPR] = &or1k::decode_orbis32_mtspr;
     m_decode_table[ORBIS32_MOVHI] = &or1k::decode_orbis32_movhi;
 
-    m_decode_table[ORBIS32_BF]   = &or1k::decode_orbis32_bf;
-    m_decode_table[ORBIS32_BNF]  = &or1k::decode_orbis32_bnf;
-    m_decode_table[ORBIS32_J]    = &or1k::decode_orbis32_j;
-    m_decode_table[ORBIS32_JR]   = &or1k::decode_orbis32_jr;
-    m_decode_table[ORBIS32_JAL]  = &or1k::decode_orbis32_jal;
+    m_decode_table[ORBIS32_BF] = &or1k::decode_orbis32_bf;
+    m_decode_table[ORBIS32_BNF] = &or1k::decode_orbis32_bnf;
+    m_decode_table[ORBIS32_J] = &or1k::decode_orbis32_j;
+    m_decode_table[ORBIS32_JR] = &or1k::decode_orbis32_jr;
+    m_decode_table[ORBIS32_JAL] = &or1k::decode_orbis32_jal;
     m_decode_table[ORBIS32_JALR] = &or1k::decode_orbis32_jalr;
 
     m_decode_table[ORBIS32_LWA] = &or1k::decode_orbis32_lwa;
@@ -582,9 +582,9 @@ or1k::or1k(env* e, decode_cache_size size):
     m_decode_table[ORBIS32_LBZ] = &or1k::decode_orbis32_lbz;
     m_decode_table[ORBIS32_LBS] = &or1k::decode_orbis32_lbs;
     m_decode_table[ORBIS32_SWA] = &or1k::decode_orbis32_swa;
-    m_decode_table[ORBIS32_SW]  = &or1k::decode_orbis32_sw;
-    m_decode_table[ORBIS32_SH]  = &or1k::decode_orbis32_sh;
-    m_decode_table[ORBIS32_SB]  = &or1k::decode_orbis32_sb;
+    m_decode_table[ORBIS32_SW] = &or1k::decode_orbis32_sw;
+    m_decode_table[ORBIS32_SH] = &or1k::decode_orbis32_sh;
+    m_decode_table[ORBIS32_SB] = &or1k::decode_orbis32_sb;
 
     m_decode_table[ORBIS32_EXTWZ] = &or1k::decode_orbis32_extwz;
     m_decode_table[ORBIS32_EXTWS] = &or1k::decode_orbis32_extws;
@@ -593,39 +593,39 @@ or1k::or1k(env* e, decode_cache_size size):
     m_decode_table[ORBIS32_EXTBZ] = &or1k::decode_orbis32_extbz;
     m_decode_table[ORBIS32_EXTBS] = &or1k::decode_orbis32_extbs;
 
-    m_decode_table[ORBIS32_ADD]   = &or1k::decode_orbis32_add;
-    m_decode_table[ORBIS32_ADDC]  = &or1k::decode_orbis32_addc;
-    m_decode_table[ORBIS32_SUB]   = &or1k::decode_orbis32_sub;
-    m_decode_table[ORBIS32_AND]   = &or1k::decode_orbis32_and;
-    m_decode_table[ORBIS32_OR]    = &or1k::decode_orbis32_or;
-    m_decode_table[ORBIS32_XOR]   = &or1k::decode_orbis32_xor;
-    m_decode_table[ORBIS32_CMOV]  = &or1k::decode_orbis32_cmov;
-    m_decode_table[ORBIS32_FF1]   = &or1k::decode_orbis32_ff1;
-    m_decode_table[ORBIS32_FL1]   = &or1k::decode_orbis32_fl1;
-    m_decode_table[ORBIS32_SLL]   = &or1k::decode_orbis32_sll;
-    m_decode_table[ORBIS32_SRL]   = &or1k::decode_orbis32_srl;
-    m_decode_table[ORBIS32_SRA]   = &or1k::decode_orbis32_sra;
-    m_decode_table[ORBIS32_ROR]   = &or1k::decode_orbis32_ror;
-    m_decode_table[ORBIS32_MUL]   = &or1k::decode_orbis32_mul;
-    m_decode_table[ORBIS32_MULU]  = &or1k::decode_orbis32_mulu;
-    m_decode_table[ORBIS32_MULD]  = &or1k::decode_orbis32_muld;
+    m_decode_table[ORBIS32_ADD] = &or1k::decode_orbis32_add;
+    m_decode_table[ORBIS32_ADDC] = &or1k::decode_orbis32_addc;
+    m_decode_table[ORBIS32_SUB] = &or1k::decode_orbis32_sub;
+    m_decode_table[ORBIS32_AND] = &or1k::decode_orbis32_and;
+    m_decode_table[ORBIS32_OR] = &or1k::decode_orbis32_or;
+    m_decode_table[ORBIS32_XOR] = &or1k::decode_orbis32_xor;
+    m_decode_table[ORBIS32_CMOV] = &or1k::decode_orbis32_cmov;
+    m_decode_table[ORBIS32_FF1] = &or1k::decode_orbis32_ff1;
+    m_decode_table[ORBIS32_FL1] = &or1k::decode_orbis32_fl1;
+    m_decode_table[ORBIS32_SLL] = &or1k::decode_orbis32_sll;
+    m_decode_table[ORBIS32_SRL] = &or1k::decode_orbis32_srl;
+    m_decode_table[ORBIS32_SRA] = &or1k::decode_orbis32_sra;
+    m_decode_table[ORBIS32_ROR] = &or1k::decode_orbis32_ror;
+    m_decode_table[ORBIS32_MUL] = &or1k::decode_orbis32_mul;
+    m_decode_table[ORBIS32_MULU] = &or1k::decode_orbis32_mulu;
+    m_decode_table[ORBIS32_MULD] = &or1k::decode_orbis32_muld;
     m_decode_table[ORBIS32_MULDU] = &or1k::decode_orbis32_muldu;
-    m_decode_table[ORBIS32_DIV]   = &or1k::decode_orbis32_div;
-    m_decode_table[ORBIS32_DIVU]  = &or1k::decode_orbis32_divu;
+    m_decode_table[ORBIS32_DIV] = &or1k::decode_orbis32_div;
+    m_decode_table[ORBIS32_DIVU] = &or1k::decode_orbis32_divu;
 
-    m_decode_table[ORBIS32_ADDI]  = &or1k::decode_orbis32_addi;
+    m_decode_table[ORBIS32_ADDI] = &or1k::decode_orbis32_addi;
     m_decode_table[ORBIS32_ADDIC] = &or1k::decode_orbis32_addic;
-    m_decode_table[ORBIS32_ANDI]  = &or1k::decode_orbis32_andi;
-    m_decode_table[ORBIS32_ORI]   = &or1k::decode_orbis32_ori;
-    m_decode_table[ORBIS32_XORI]  = &or1k::decode_orbis32_xori;
-    m_decode_table[ORBIS32_SLLI]  = &or1k::decode_orbis32_slli;
-    m_decode_table[ORBIS32_SRLI]  = &or1k::decode_orbis32_srli;
-    m_decode_table[ORBIS32_SRAI]  = &or1k::decode_orbis32_srai;
-    m_decode_table[ORBIS32_RORI]  = &or1k::decode_orbis32_rori;
-    m_decode_table[ORBIS32_MULI]  = &or1k::decode_orbis32_muli;
+    m_decode_table[ORBIS32_ANDI] = &or1k::decode_orbis32_andi;
+    m_decode_table[ORBIS32_ORI] = &or1k::decode_orbis32_ori;
+    m_decode_table[ORBIS32_XORI] = &or1k::decode_orbis32_xori;
+    m_decode_table[ORBIS32_SLLI] = &or1k::decode_orbis32_slli;
+    m_decode_table[ORBIS32_SRLI] = &or1k::decode_orbis32_srli;
+    m_decode_table[ORBIS32_SRAI] = &or1k::decode_orbis32_srai;
+    m_decode_table[ORBIS32_RORI] = &or1k::decode_orbis32_rori;
+    m_decode_table[ORBIS32_MULI] = &or1k::decode_orbis32_muli;
 
-    m_decode_table[ORBIS32_SFEQ]  = &or1k::decode_orbis32_sfeq;
-    m_decode_table[ORBIS32_SFNE]  = &or1k::decode_orbis32_sfne;
+    m_decode_table[ORBIS32_SFEQ] = &or1k::decode_orbis32_sfeq;
+    m_decode_table[ORBIS32_SFNE] = &or1k::decode_orbis32_sfne;
     m_decode_table[ORBIS32_SFGTU] = &or1k::decode_orbis32_sfgtu;
     m_decode_table[ORBIS32_SFGEU] = &or1k::decode_orbis32_sfgeu;
     m_decode_table[ORBIS32_SFLTU] = &or1k::decode_orbis32_sfltu;
@@ -635,8 +635,8 @@ or1k::or1k(env* e, decode_cache_size size):
     m_decode_table[ORBIS32_SFLTS] = &or1k::decode_orbis32_sflts;
     m_decode_table[ORBIS32_SFLES] = &or1k::decode_orbis32_sfles;
 
-    m_decode_table[ORBIS32_SFEQI]  = &or1k::decode_orbis32_sfeqi;
-    m_decode_table[ORBIS32_SFNEI]  = &or1k::decode_orbis32_sfnei;
+    m_decode_table[ORBIS32_SFEQI] = &or1k::decode_orbis32_sfeqi;
+    m_decode_table[ORBIS32_SFNEI] = &or1k::decode_orbis32_sfnei;
     m_decode_table[ORBIS32_SFGTUI] = &or1k::decode_orbis32_sfgtui;
     m_decode_table[ORBIS32_SFGEUI] = &or1k::decode_orbis32_sfgeui;
     m_decode_table[ORBIS32_SFLTUI] = &or1k::decode_orbis32_sfltui;
@@ -646,11 +646,11 @@ or1k::or1k(env* e, decode_cache_size size):
     m_decode_table[ORBIS32_SFLTSI] = &or1k::decode_orbis32_sfltsi;
     m_decode_table[ORBIS32_SFLESI] = &or1k::decode_orbis32_sflesi;
 
-    m_decode_table[ORBIS32_MAC]   = &or1k::decode_orbis32_mac;
-    m_decode_table[ORBIS32_MACU]  = &or1k::decode_orbis32_macu;
-    m_decode_table[ORBIS32_MSB]   = &or1k::decode_orbis32_msb;
-    m_decode_table[ORBIS32_MSBU]  = &or1k::decode_orbis32_msbu;
-    m_decode_table[ORBIS32_MACI]  = &or1k::decode_orbis32_maci;
+    m_decode_table[ORBIS32_MAC] = &or1k::decode_orbis32_mac;
+    m_decode_table[ORBIS32_MACU] = &or1k::decode_orbis32_macu;
+    m_decode_table[ORBIS32_MSB] = &or1k::decode_orbis32_msb;
+    m_decode_table[ORBIS32_MSBU] = &or1k::decode_orbis32_msbu;
+    m_decode_table[ORBIS32_MACI] = &or1k::decode_orbis32_maci;
     m_decode_table[ORBIS32_MACRC] = &or1k::decode_orbis32_macrc;
 
     m_decode_table[ORBIS32_CUST1] = &or1k::decode_na;
@@ -662,21 +662,21 @@ or1k::or1k(env* e, decode_cache_size size):
     m_decode_table[ORBIS32_CUST7] = &or1k::decode_na;
     m_decode_table[ORBIS32_CUST8] = &or1k::decode_na;
 
-    m_decode_table[ORBIS32_SYS]   = &or1k::decode_orbis32_sys;
-    m_decode_table[ORBIS32_TRAP]  = &or1k::decode_orbis32_trap;
+    m_decode_table[ORBIS32_SYS] = &or1k::decode_orbis32_sys;
+    m_decode_table[ORBIS32_TRAP] = &or1k::decode_orbis32_trap;
     m_decode_table[ORBIS32_CSYNC] = &or1k::decode_orbis32_csync;
     m_decode_table[ORBIS32_MSYNC] = &or1k::decode_orbis32_msync;
     m_decode_table[ORBIS32_PSYNC] = &or1k::decode_orbis32_psync;
-    m_decode_table[ORBIS32_RFE]   = &or1k::decode_orbis32_rfe;
+    m_decode_table[ORBIS32_RFE] = &or1k::decode_orbis32_rfe;
 
-    m_decode_table[ORFPX32_ADD]  = &or1k::decode_orfpx32_add;
-    m_decode_table[ORFPX32_SUB]  = &or1k::decode_orfpx32_sub;
-    m_decode_table[ORFPX32_MUL]  = &or1k::decode_orfpx32_mul;
-    m_decode_table[ORFPX32_DIV]  = &or1k::decode_orfpx32_div;
+    m_decode_table[ORFPX32_ADD] = &or1k::decode_orfpx32_add;
+    m_decode_table[ORFPX32_SUB] = &or1k::decode_orfpx32_sub;
+    m_decode_table[ORFPX32_MUL] = &or1k::decode_orfpx32_mul;
+    m_decode_table[ORFPX32_DIV] = &or1k::decode_orfpx32_div;
     m_decode_table[ORFPX32_ITOF] = &or1k::decode_orfpx32_itof;
     m_decode_table[ORFPX32_FTOI] = &or1k::decode_orfpx32_ftoi;
     m_decode_table[ORFPX32_MADD] = &or1k::decode_orfpx32_madd;
-    m_decode_table[ORFPX32_REM]  = &or1k::decode_orfpx32_rem;
+    m_decode_table[ORFPX32_REM] = &or1k::decode_orfpx32_rem;
     m_decode_table[ORFPX32_SFEQ] = &or1k::decode_orfpx32_sfeq;
     m_decode_table[ORFPX32_SFNE] = &or1k::decode_orfpx32_sfne;
     m_decode_table[ORFPX32_SFGT] = &or1k::decode_orfpx32_sfgt;
@@ -684,14 +684,14 @@ or1k::or1k(env* e, decode_cache_size size):
     m_decode_table[ORFPX32_SFLT] = &or1k::decode_orfpx32_sflt;
     m_decode_table[ORFPX32_SFLE] = &or1k::decode_orfpx32_sfle;
 
-    m_decode_table[ORFPX64_ADD]  = &or1k::decode_orfpx64_add;
-    m_decode_table[ORFPX64_SUB]  = &or1k::decode_orfpx64_sub;
-    m_decode_table[ORFPX64_MUL]  = &or1k::decode_orfpx64_mul;
-    m_decode_table[ORFPX64_DIV]  = &or1k::decode_orfpx64_div;
+    m_decode_table[ORFPX64_ADD] = &or1k::decode_orfpx64_add;
+    m_decode_table[ORFPX64_SUB] = &or1k::decode_orfpx64_sub;
+    m_decode_table[ORFPX64_MUL] = &or1k::decode_orfpx64_mul;
+    m_decode_table[ORFPX64_DIV] = &or1k::decode_orfpx64_div;
     m_decode_table[ORFPX64_ITOF] = &or1k::decode_orfpx64_itof;
     m_decode_table[ORFPX64_FTOI] = &or1k::decode_orfpx64_ftoi;
     m_decode_table[ORFPX64_MADD] = &or1k::decode_orfpx64_madd;
-    m_decode_table[ORFPX64_REM]  = &or1k::decode_orfpx64_rem;
+    m_decode_table[ORFPX64_REM] = &or1k::decode_orfpx64_rem;
     m_decode_table[ORFPX64_SFEQ] = &or1k::decode_orfpx64_sfeq;
     m_decode_table[ORFPX64_SFNE] = &or1k::decode_orfpx64_sfne;
     m_decode_table[ORFPX64_SFGT] = &or1k::decode_orfpx64_sfgt;
@@ -760,7 +760,7 @@ void or1k::trace(std::ostream& os) {
     if (m_user_trace_stream != NULL)
         OR1KISS_ERROR("trace stream already specified");
     m_user_trace_stream = &os;
-    m_trace_enabled     = true;
+    m_trace_enabled = true;
 }
 
 void or1k::trace(const std::string& filename) {
@@ -768,7 +768,7 @@ void or1k::trace(const std::string& filename) {
         OR1KISS_ERROR("trace stream already specified");
     m_file_trace_stream = new std::ofstream(filename.c_str());
     m_user_trace_stream = m_file_trace_stream;
-    m_trace_enabled     = true;
+    m_trace_enabled = true;
 }
 
 } // namespace or1kiss

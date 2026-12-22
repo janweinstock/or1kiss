@@ -69,106 +69,106 @@
 namespace or1kiss {
 
 enum supervisor_status {
-    SR_SM    = 1 << 0,  // Supervisor Mode
-    SR_TEE   = 1 << 1,  // Tick Timer Exception Enabled
-    SR_IEE   = 1 << 2,  // Interrupt Exception Enabled
-    SR_DCE   = 1 << 3,  // Data Cache Enabled
-    SR_ICE   = 1 << 4,  // Instruction Cache Enabled
-    SR_DME   = 1 << 5,  // Data MMU Enabled
-    SR_IME   = 1 << 6,  // Instruction MMU Enabled
-    SR_LEE   = 1 << 7,  // Little Endian Enabled
-    SR_CE    = 1 << 8,  // Context ID Enabled
-    SR_F     = 1 << 9,  // Conditional Branch Flag
-    SR_CY    = 1 << 10, // Carry Flag
-    SR_OV    = 1 << 11, // Overflow Flag
-    SR_OVE   = 1 << 12, // Overflow Exception Enabled
-    SR_DSX   = 1 << 13, // Delay Slot Exception
-    SR_EPH   = 1 << 14, // Exception Prefix High
-    SR_FO    = 1 << 15, // Fixed One
-    SR_SUMRA = 1 << 16  // SPR User Mode Read Access
+    SR_SM = 1 << 0,    // Supervisor Mode
+    SR_TEE = 1 << 1,   // Tick Timer Exception Enabled
+    SR_IEE = 1 << 2,   // Interrupt Exception Enabled
+    SR_DCE = 1 << 3,   // Data Cache Enabled
+    SR_ICE = 1 << 4,   // Instruction Cache Enabled
+    SR_DME = 1 << 5,   // Data MMU Enabled
+    SR_IME = 1 << 6,   // Instruction MMU Enabled
+    SR_LEE = 1 << 7,   // Little Endian Enabled
+    SR_CE = 1 << 8,    // Context ID Enabled
+    SR_F = 1 << 9,     // Conditional Branch Flag
+    SR_CY = 1 << 10,   // Carry Flag
+    SR_OV = 1 << 11,   // Overflow Flag
+    SR_OVE = 1 << 12,  // Overflow Exception Enabled
+    SR_DSX = 1 << 13,  // Delay Slot Exception
+    SR_EPH = 1 << 14,  // Exception Prefix High
+    SR_FO = 1 << 15,   // Fixed One
+    SR_SUMRA = 1 << 16 // SPR User Mode Read Access
 };
 
 enum cpucfg {
-    CPUCFGR_NSGF   = 1 << 0,  // number of shadow GRP files
-    CPUCFGR_CGF    = 1 << 4,  // custom GPR file
-    CPUCFGR_OB32S  = 1 << 5,  // ORBIS32 supported
-    CPUCFGR_OB64S  = 1 << 6,  // ORBIS64 supported
-    CPUCFGR_OF32S  = 1 << 7,  // ORFPX32 supported
-    CPUCFGR_OF64S  = 1 << 8,  // ORFPX64 supported
-    CPUCFGR_OV64S  = 1 << 9,  // ORVDX64 supported
-    CPUCFGR_ND     = 1 << 10, // no delay for jump/branch
-    CPUCFGR_AVRP   = 1 << 11, // AVR present
+    CPUCFGR_NSGF = 1 << 0,    // number of shadow GRP files
+    CPUCFGR_CGF = 1 << 4,     // custom GPR file
+    CPUCFGR_OB32S = 1 << 5,   // ORBIS32 supported
+    CPUCFGR_OB64S = 1 << 6,   // ORBIS64 supported
+    CPUCFGR_OF32S = 1 << 7,   // ORFPX32 supported
+    CPUCFGR_OF64S = 1 << 8,   // ORFPX64 supported
+    CPUCFGR_OV64S = 1 << 9,   // ORVDX64 supported
+    CPUCFGR_ND = 1 << 10,     // no delay for jump/branch
+    CPUCFGR_AVRP = 1 << 11,   // AVR present
     CPUCFGR_EVBARP = 1 << 12, // EVBAR present
-    CPUCFGR_ISRP   = 1 << 13, // ISR present
+    CPUCFGR_ISRP = 1 << 13,   // ISR present
     CPUCFGR_AECSRP = 1 << 14  // AECR/AESR present
 };
 
 enum arithmetic_exception {
-    AE_CYADDE    = 1 << 0, // Carry on Add Exception
-    AE_OVADDE    = 1 << 1, // Overflow Add Exception
-    AE_CYMULE    = 1 << 2, // Carry on Multiply Exception
-    AE_OVMULE    = 1 << 3, // Overflow on Multiply Exception
-    AE_DBZE      = 1 << 4, // Divide By Zero Exception
+    AE_CYADDE = 1 << 0,    // Carry on Add Exception
+    AE_OVADDE = 1 << 1,    // Overflow Add Exception
+    AE_CYMULE = 1 << 2,    // Carry on Multiply Exception
+    AE_OVMULE = 1 << 3,    // Overflow on Multiply Exception
+    AE_DBZE = 1 << 4,      // Divide By Zero Exception
     AE_CYMACADDE = 1 << 5, // Carry on MAC Addition Exception
     AE_OVMACADDE = 1 << 6  // Overflow on MAC Addition Exception
 };
 
 enum fp_status {
-    FPS_FPEE = 1 << 0,  // Floating Point Exception Enabled
-    FPS_RMN  = 0 << 1,  // Round to Nearest
-    FPS_RMZ  = 1 << 1,  // Round to Zero
-    FPS_RMU  = 2 << 1,  // Round up
-    FPS_RMD  = 3 << 1,  // Round down
-    FPS_OV   = 1 << 3,  // Overflow Flag
-    FPS_UNF  = 1 << 4,  // Underflow Flag
-    FPS_SNF  = 1 << 5,  // SNAN Flag
-    FPS_QNF  = 1 << 6,  // QNAN Flag
-    FPS_ZF   = 1 << 7,  // Zero Flag
-    FPS_IXF  = 1 << 8,  // Inexact Flag
-    FPS_IVF  = 1 << 9,  // Invalid Flag
-    FPS_INF  = 1 << 10, // Infinity Flag
-    FPS_DZF  = 1 << 11  // Divide by Zero Flag
+    FPS_FPEE = 1 << 0, // Floating Point Exception Enabled
+    FPS_RMN = 0 << 1,  // Round to Nearest
+    FPS_RMZ = 1 << 1,  // Round to Zero
+    FPS_RMU = 2 << 1,  // Round up
+    FPS_RMD = 3 << 1,  // Round down
+    FPS_OV = 1 << 3,   // Overflow Flag
+    FPS_UNF = 1 << 4,  // Underflow Flag
+    FPS_SNF = 1 << 5,  // SNAN Flag
+    FPS_QNF = 1 << 6,  // QNAN Flag
+    FPS_ZF = 1 << 7,   // Zero Flag
+    FPS_IXF = 1 << 8,  // Inexact Flag
+    FPS_IVF = 1 << 9,  // Invalid Flag
+    FPS_INF = 1 << 10, // Infinity Flag
+    FPS_DZF = 1 << 11  // Divide by Zero Flag
 };
 
 enum pmr_status {
-    PMR_SDF  = 0xf << 0, // Slow Down Factor
-    PMR_DME  = 1 << 4,   // Doze Mode Enable
-    PMR_SME  = 1 << 5,   // Sleep Mode Enable
-    PMR_DCGE = 1 << 6,   // Dynamic Clock Gating Enable
-    PMR_SUME = 1 << 7,   // Suspend Mode Enable
+    PMR_SDF = 0xf << 0, // Slow Down Factor
+    PMR_DME = 1 << 4,   // Doze Mode Enable
+    PMR_SME = 1 << 5,   // Sleep Mode Enable
+    PMR_DCGE = 1 << 6,  // Dynamic Clock Gating Enable
+    PMR_SUME = 1 << 7,  // Suspend Mode Enable
 };
 
 enum upr {
-    UPR_UP   = 1 << 0, // UPR Present
-    UPR_DCP  = 1 << 1, // DATA Cache Present
-    UPR_ICP  = 1 << 2, // INSN Cache Present
-    UPR_DMP  = 1 << 3, // DATA MMU Present
-    UPR_IMP  = 1 << 4, // INSN MMU Present
-    UPR_MP   = 1 << 5, // MAC Present
-    UPR_DUP  = 1 << 6, // Debug Unit Present
+    UPR_UP = 1 << 0,   // UPR Present
+    UPR_DCP = 1 << 1,  // DATA Cache Present
+    UPR_ICP = 1 << 2,  // INSN Cache Present
+    UPR_DMP = 1 << 3,  // DATA MMU Present
+    UPR_IMP = 1 << 4,  // INSN MMU Present
+    UPR_MP = 1 << 5,   // MAC Present
+    UPR_DUP = 1 << 6,  // Debug Unit Present
     UPR_PCUP = 1 << 7, // Performance Counters Unit Present
     UPR_PICP = 1 << 8, // Programmable Interrupt Controller Present
-    UPR_PMP  = 1 << 9, // Power Management Present
-    UPR_TTP  = 1 << 10 // Tick Timer Present
+    UPR_PMP = 1 << 9,  // Power Management Present
+    UPR_TTP = 1 << 10  // Tick Timer Present
 };
 
 enum or1kiss_exception_prio {
-    EX_RESET           = 0,  // Hardware reset
-    EX_INSN_ALIGNMENT  = 1,  // Jump target not naturally aligned
-    EX_INSN_TLB_MISS   = 2,  // Instruction TLB Miss
-    EX_INSN_PAGE_FAULT = 3,  // Instruction Page Fault
-    EX_INSN_BUS_ERROR  = 4,  // Instruction Bus Error
-    EX_DATA_ALIGNMENT  = 5,  // Load/Store not naturally aligned
-    EX_DATA_TLB_MISS   = 6,  // Data TLB Miss
-    EX_DATA_PAGE_FAULT = 7,  // Data Page Fault
-    EX_DATA_BUS_ERROR  = 8,  // Data Bus Error
-    EX_ILLEGAL_INSN    = 9,  // Illegal Instruction
-    EX_SYSCALL         = 10, // System Call
-    EX_TRAP            = 11, // Trap Interrupt (l.trap)
-    EX_RANGE           = 12, // Overflow Exception
-    EX_FP              = 13, // Floating Point Exception
-    EX_TICK_TIMER      = 14, // Tick Timer Interrupt
-    EX_EXTERNAL        = 15  // External IRQ line asserted
+    EX_RESET = 0,           // Hardware reset
+    EX_INSN_ALIGNMENT = 1,  // Jump target not naturally aligned
+    EX_INSN_TLB_MISS = 2,   // Instruction TLB Miss
+    EX_INSN_PAGE_FAULT = 3, // Instruction Page Fault
+    EX_INSN_BUS_ERROR = 4,  // Instruction Bus Error
+    EX_DATA_ALIGNMENT = 5,  // Load/Store not naturally aligned
+    EX_DATA_TLB_MISS = 6,   // Data TLB Miss
+    EX_DATA_PAGE_FAULT = 7, // Data Page Fault
+    EX_DATA_BUS_ERROR = 8,  // Data Bus Error
+    EX_ILLEGAL_INSN = 9,    // Illegal Instruction
+    EX_SYSCALL = 10,        // System Call
+    EX_TRAP = 11,           // Trap Interrupt (l.trap)
+    EX_RANGE = 12,          // Overflow Exception
+    EX_FP = 13,             // Floating Point Exception
+    EX_TICK_TIMER = 14,     // Tick Timer Interrupt
+    EX_EXTERNAL = 15        // External IRQ line asserted
 };
 
 #define OR1KISS_EX_TLB_MISS(imem) ((imem) ? EX_ITLB_MISS : EX_DTLB_MISS)
@@ -178,20 +178,20 @@ enum or1kiss_exception_prio {
     ((imem) ? EX_INSN_BUS_ERROR : EX_DATA_BUS_ERROR)
 
 enum nop_mode {
-    NOP             = 0x0, // Regular nop
-    NOP_EXIT        = 0x1, // Exit simulation
-    NOP_REPORT      = 0x2, // Simple report
-    NOP_PUTC        = 0x4, // Print char in r3
-    NOP_CNT_RESET   = 0x5, // Reset statistics counters
-    NOP_GET_TICKS   = 0x6, // Get number of ticks running
-    NOP_GET_PS      = 0x7, // Get picoseconds per cycle
-    NOP_TRACE_ON    = 0x8, // Turn on tracing
-    NOP_TRACE_OFF   = 0x9, // Turn off tracing
-    NOP_RANDOM      = 0xa, // Return 4 random bytes
-    NOP_OR1KSIM     = 0xb, // Return non-zero if this a simulation
+    NOP = 0x0,             // Regular nop
+    NOP_EXIT = 0x1,        // Exit simulation
+    NOP_REPORT = 0x2,      // Simple report
+    NOP_PUTC = 0x4,        // Print char in r3
+    NOP_CNT_RESET = 0x5,   // Reset statistics counters
+    NOP_GET_TICKS = 0x6,   // Get number of ticks running
+    NOP_GET_PS = 0x7,      // Get picoseconds per cycle
+    NOP_TRACE_ON = 0x8,    // Turn on tracing
+    NOP_TRACE_OFF = 0x9,   // Turn off tracing
+    NOP_RANDOM = 0xa,      // Return 4 random bytes
+    NOP_OR1KSIM = 0xb,     // Return non-zero if this a simulation
     NOP_SILENT_EXIT = 0xc, // End of simulation, exit silently
-    NOP_HOST_TIME   = 0xd, // Current host time, in milliseconds
-    NOP_PUTS        = 0xe  // Print string
+    NOP_HOST_TIME = 0xd,   // Current host time, in milliseconds
+    NOP_PUTS = 0xe         // Print string
 };
 
 enum step_result {
@@ -747,7 +747,7 @@ inline bool or1k::is_decode_cache_off() const {
 
 inline void or1k::setup_fp_round_mode() {
     // Setup rounding mode
-    m_fp_round_mode   = fegetround();
+    m_fp_round_mode = fegetround();
     u32 rounding_mode = m_fpcfg & 0x6;
     switch (rounding_mode) {
     case FPS_RMN:
@@ -875,7 +875,7 @@ inline bool or1k::breaks_quantum(const instruction* insn) {
 
 inline void or1k::schedule_jump(u32 target, u32 delay) {
     m_jump_target = target;
-    m_jump_insn   = m_instructions + delay;
+    m_jump_insn = m_instructions + delay;
 
     if (!is_aligned(m_jump_target, 4))
         exception(EX_INSN_ALIGNMENT, m_jump_target);

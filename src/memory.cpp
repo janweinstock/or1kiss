@@ -36,7 +36,7 @@ bool memory::load(const char* filename) {
         return false;
 
     uint64_t fsize = file.tellg();
-    fsize          = std::min(fsize, m_size);
+    fsize = std::min(fsize, m_size);
     file.seekg(0, std::ios::beg);
     file.read((char*)m_memory, fsize);
     return true;

@@ -19,7 +19,7 @@
 #ifndef OR1KISS_INCLUDES_H
 #define OR1KISS_INCLUDES_H
 
-#if __cplusplus < 201103L
+#if __cplusplus < 201103l
 #error Please compile with c++11
 #endif
 

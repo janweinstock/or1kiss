@@ -23,7 +23,7 @@ namespace or1kiss {
 void or1k::execute_orbis32_mfspr(instruction* ci) {
     u32* d = ci->dest;
     u32* a = ci->src1;
-    *d     = get_spr(*a | ci->imm);
+    *d = get_spr(*a | ci->imm);
 }
 
 void or1k::execute_orbis32_mtspr(instruction* ci) {
@@ -34,7 +34,7 @@ void or1k::execute_orbis32_mtspr(instruction* ci) {
 
 void or1k::execute_orbis32_movhi(instruction* ci) {
     u32* d = ci->dest;
-    *d     = ci->imm;
+    *d = ci->imm;
 }
 
 void or1k::execute_orbis32_nop(instruction* ci) {
@@ -75,7 +75,7 @@ void or1k::execute_orbis32_nop(instruction* ci) {
 
     case NOP_GET_PS: {
         u64 temp = 1000000000000llu / m_clock;
-        gpr[11]  = static_cast<u32>(temp);
+        gpr[11] = static_cast<u32>(temp);
         break;
     }
 
@@ -109,7 +109,7 @@ void or1k::execute_orbis32_nop(instruction* ci) {
     case NOP_HOST_TIME: {
         struct timeval tv;
         gettimeofday(&tv, NULL);
-        u64 ms  = tv.tv_sec * 1000ull + tv.tv_usec / 1000ull;
+        u64 ms = tv.tv_sec * 1000ull + tv.tv_usec / 1000ull;
         gpr[11] = ms & 0xffffffffull;
         gpr[12] = ms >> 32;
     } break;
@@ -125,7 +125,7 @@ void or1k::execute_orbis32_nop(instruction* ci) {
 
 void or1k::execute_orbis32_bf(instruction* ci) {
     u32 target = ci->imm + m_next_pc;
-    u32 delay  = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
+    u32 delay = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
 
     if (m_status & SR_F)
         schedule_jump(target, delay);
@@ -133,7 +133,7 @@ void or1k::execute_orbis32_bf(instruction* ci) {
 
 void or1k::execute_orbis32_bnf(instruction* ci) {
     u32 target = ci->imm + m_next_pc;
-    u32 delay  = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
+    u32 delay = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
 
     if (!(m_status & SR_F))
         schedule_jump(target, delay);
@@ -144,7 +144,7 @@ void or1k::execute_orbis32_jump_rel(instruction* ci) {
     u32* b = ci->src2;
 
     u32 target = *b + m_next_pc;
-    u32 delay  = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
+    u32 delay = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
 
     if (l)
         *l = m_next_pc + (delay + 1) * 4;
@@ -157,7 +157,7 @@ void or1k::execute_orbis32_jump_abs(instruction* ci) {
     u32* b = ci->src2;
 
     u32 target = *b;
-    u32 delay  = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
+    u32 delay = (m_cpucfg & CPUCFGR_ND) ? 0 : 1;
 
     if (l)
         *l = m_next_pc + (delay + 1) * 4;
@@ -350,7 +350,7 @@ void or1k::execute_orbis32_add(instruction* ci) {
 
     // Perform operation
     u32 result = src1 + src2;
-    *ci->dest  = result;
+    *ci->dest = result;
 
     // Clear overflow flags
     m_status &= ~SR_CY;
@@ -361,8 +361,8 @@ void or1k::execute_orbis32_add(instruction* ci) {
         m_status |= SR_CY;
 
     // Check for signed overflow
-    s32 src1s   = static_cast<s32>(src1);
-    s32 src2s   = static_cast<s32>(src2);
+    s32 src1s = static_cast<s32>(src1);
+    s32 src2s = static_cast<s32>(src2);
     s32 results = static_cast<s32>(result);
     if (((src1s < 0) && (src2s < 0) &&
          (results >= 0)) || // neg + neg should always be neg
@@ -406,8 +406,8 @@ void or1k::execute_orbis32_addc(instruction* ci) {
     }
 
     // Check for signed overflow
-    s32 src1s   = static_cast<s32>(src1);
-    s32 src2s   = static_cast<s32>(src2);
+    s32 src1s = static_cast<s32>(src1);
+    s32 src2s = static_cast<s32>(src2);
     s32 results = static_cast<s32>(result);
     if (((src1s < 0) && (src2s < 0) &&
          (results >= 0)) || // neg + neg should always be neg
@@ -429,7 +429,7 @@ void or1k::execute_orbis32_sub(instruction* ci) {
 
     // Perform operation
     u32 result = src1 - src2;
-    *ci->dest  = result;
+    *ci->dest = result;
 
     // Clear overflow flags
     m_status &= ~SR_CY;
@@ -447,8 +447,8 @@ void or1k::execute_orbis32_sub(instruction* ci) {
     }
 
     // Check for signed overflow
-    s32 src1s   = static_cast<s32>(src1);
-    s32 src2s   = static_cast<s32>(src2);
+    s32 src1s = static_cast<s32>(src1);
+    s32 src2s = static_cast<s32>(src2);
     s32 results = static_cast<s32>(result);
     if (((src1s < 0) && (src2s >= 0) &&
          (results >= 0)) || // neg - pos should always be neg
@@ -552,7 +552,7 @@ void or1k::execute_orbis32_mul(instruction* ci) {
 
     // Perform operation
     s64 result = src1 * src2;
-    *ci->dest  = static_cast<u32>(static_cast<s32>(result));
+    *ci->dest = static_cast<u32>(static_cast<s32>(result));
 
     // Clear overflow flag
     m_status &= ~SR_OV;
@@ -573,7 +573,7 @@ void or1k::execute_orbis32_mulu(instruction* ci) {
 
     // Perform operation
     u64 result = src1 * src2;
-    *ci->dest  = static_cast<u32>(result);
+    *ci->dest = static_cast<u32>(result);
 
     // Clear carry flag
     m_status &= ~SR_CY;
@@ -594,8 +594,8 @@ void or1k::execute_orbis32_muld(instruction* ci) {
 
     // Perform operation
     s64 result = src1 * src2;
-    m_mac.hi   = static_cast<u32>(static_cast<s32>(result >> 32));
-    m_mac.lo   = static_cast<u32>(static_cast<s32>(result >> 0));
+    m_mac.hi = static_cast<u32>(static_cast<s32>(result >> 32));
+    m_mac.lo = static_cast<u32>(static_cast<s32>(result >> 0));
 
     // Clear overflow flag
     m_status &= ~SR_OV;
@@ -617,8 +617,8 @@ void or1k::execute_orbis32_muldu(instruction* ci) {
 
     // Perform operation
     u64 result = src1 * src2;
-    m_mac.hi   = static_cast<u32>(result >> 32);
-    m_mac.lo   = static_cast<u32>(result >> 0);
+    m_mac.hi = static_cast<u32>(result >> 32);
+    m_mac.lo = static_cast<u32>(result >> 0);
 
     // Clear carry flag
     m_status &= ~SR_CY;
@@ -854,8 +854,8 @@ void or1k::execute_orbis32_msbu(instruction* ci) {
 
 void or1k::execute_orbis32_macrc(instruction* ci) {
     *ci->dest = m_mac.lo;
-    m_mac.lo  = 0;
-    m_mac.hi  = 0;
+    m_mac.lo = 0;
+    m_mac.hi = 0;
 }
 
 void or1k::execute_orbis32_sys(instruction* ci) {
@@ -956,7 +956,7 @@ void or1k::execute_orfpx32_madd(instruction* ci) {
 }
 
 void or1k::execute_orfpx32_itof(instruction* ci) {
-    u32* a   = ci->src1;
+    u32* a = ci->src1;
     float* d = reinterpret_cast<float*>(ci->dest);
 
     *d = *a;
@@ -964,7 +964,7 @@ void or1k::execute_orfpx32_itof(instruction* ci) {
 
 void or1k::execute_orfpx32_ftoi(instruction* ci) {
     float* a = reinterpret_cast<float*>(ci->src1);
-    u32* d   = ci->dest;
+    u32* d = ci->dest;
 
     *d = *a;
 }

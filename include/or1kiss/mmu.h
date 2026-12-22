@@ -46,8 +46,8 @@
 namespace or1kiss {
 
 enum mmu_result {
-    MMU_OKAY       = 0, // Translation successful
-    MMU_TLB_MISS   = 1, // TLB miss occurred
+    MMU_OKAY = 0,       // Translation successful
+    MMU_TLB_MISS = 1,   // TLB miss occurred
     MMU_PAGE_FAULT = 2, // Page fault occurred
 };
 
@@ -57,13 +57,13 @@ enum mmu_config {
     MMUCFG_NTW3 = 2 << 0,
     MMUCFG_NTW4 = 3 << 0,
 
-    MMUCFG_NTS1   = 0 << 2, // Number of entries per way
-    MMUCFG_NTS2   = 1 << 2,
-    MMUCFG_NTS4   = 2 << 2,
-    MMUCFG_NTS8   = 3 << 2,
-    MMUCFG_NTS16  = 4 << 2,
-    MMUCFG_NTS32  = 5 << 2,
-    MMUCFG_NTS64  = 6 << 2,
+    MMUCFG_NTS1 = 0 << 2, // Number of entries per way
+    MMUCFG_NTS2 = 1 << 2,
+    MMUCFG_NTS4 = 2 << 2,
+    MMUCFG_NTS8 = 3 << 2,
+    MMUCFG_NTS16 = 4 << 2,
+    MMUCFG_NTS32 = 5 << 2,
+    MMUCFG_NTS64 = 6 << 2,
     MMUCFG_NTS128 = 7 << 2,
 
     MMUCFG_NAE0 = 0 << 5, // Number of ATB entries
@@ -73,10 +73,10 @@ enum mmu_config {
     MMUCFG_NAE4 = 4 << 5,
     MMUCFG_NAE5 = 5 << 5,
 
-    MMUCFG_CRI   = 1 << 8,  // Control register present
-    MMUCFG_PRI   = 1 << 9,  // Protection register present
+    MMUCFG_CRI = 1 << 8,    // Control register present
+    MMUCFG_PRI = 1 << 9,    // Protection register present
     MMUCFG_TEIRI = 1 << 10, // TLB entry invalidate register present
-    MMUCFG_HTR   = 1 << 11, // Hardware TLB reload
+    MMUCFG_HTR = 1 << 11,   // Hardware TLB reload
 };
 
 enum mmu_control {
@@ -86,12 +86,12 @@ enum mmu_control {
 };
 
 enum mmu_pte {
-    MMUPTE_CC   = 1 << 0, // Cache Coherency
-    MMUPTE_CI   = 1 << 1, // Cache Inhibit
-    MMUPTE_WBC  = 1 << 2, // Write-Back Cache
-    MMUPTE_WOM  = 1 << 3, // Weakly-Ordered Memory
-    MMUPTE_A    = 1 << 4, // Accessed
-    MMUPTE_D    = 1 << 5, // Dirty
+    MMUPTE_CC = 1 << 0,   // Cache Coherency
+    MMUPTE_CI = 1 << 1,   // Cache Inhibit
+    MMUPTE_WBC = 1 << 2,  // Write-Back Cache
+    MMUPTE_WOM = 1 << 3,  // Weakly-Ordered Memory
+    MMUPTE_A = 1 << 4,    // Accessed
+    MMUPTE_D = 1 << 5,    // Dirty
     MMUPTE_PPI1 = 1 << 6, // Page Protection Index
     MMUPTE_PPI2 = 2 << 6,
     MMUPTE_PPI3 = 3 << 6,
@@ -99,7 +99,7 @@ enum mmu_pte {
     MMUPTE_PPI5 = 5 << 6,
     MMUPTE_PPI6 = 6 << 6,
     MMUPTE_PPI7 = 7 << 6,
-    MMUPTE_L    = 1 << 7,  // Last/Linked
+    MMUPTE_L = 1 << 7,     // Last/Linked
     MMUPTE_EXEC = 1 << 10, // not in spec, but enforced by linux
 };
 
@@ -113,10 +113,10 @@ enum mmu_access {
 };
 
 enum mmu_match {
-    MMUM_V    = 1 << 0,  // Valid
-    MMUM_PL1  = 1 << 1,  // Page Level 1
-    MMUM_CID  = 15 << 2, // Context ID
-    MMUM_LRU0 = 0 << 6,  // Most recently used
+    MMUM_V = 1 << 0,    // Valid
+    MMUM_PL1 = 1 << 1,  // Page Level 1
+    MMUM_CID = 15 << 2, // Context ID
+    MMUM_LRU0 = 0 << 6, // Most recently used
     MMUM_LRU1 = 1 << 6,
     MMUM_LRU2 = 2 << 6,
     MMUM_LRU3 = 3 << 6, // Least recently used
@@ -140,7 +140,7 @@ public:
     mmu(u32, env*);
     virtual ~mmu();
 
-    mmu()           = delete;
+    mmu() = delete;
     mmu(const mmu&) = delete;
 
     u32 get_num_ways() const { return m_num_ways; }

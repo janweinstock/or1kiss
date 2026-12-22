@@ -24,54 +24,54 @@
 namespace or1kiss {
 
 enum sp_groups {
-    SPG_SYS  = 0 << 11,  /* System Control and Status */
-    SPG_DMMU = 1 << 11,  /* Data Memory Management Unit */
-    SPG_IMMU = 2 << 11,  /* Instruction Memory Management Unit */
-    SPG_DC   = 3 << 11,  /* Data Cache */
-    SPG_IC   = 4 << 11,  /* Instruction Cache */
-    SPG_MAC  = 5 << 11,  /* Multiply-Accumulate Unit */
-    SPG_DBG  = 6 << 11,  /* Debug Unit */
-    SPG_PC   = 7 << 11,  /* Performance Counters Unit */
-    SPG_PM   = 8 << 11,  /* Power Management Unit */
-    SPG_PIC  = 9 << 11,  /* Programmable Interrupt Controller */
-    SPG_TT   = 10 << 11, /* Tick Timer */
-    SPG_FPU  = 11 << 11  /* Floating Point Unit */
+    SPG_SYS = 0 << 11,  /* System Control and Status */
+    SPG_DMMU = 1 << 11, /* Data Memory Management Unit */
+    SPG_IMMU = 2 << 11, /* Instruction Memory Management Unit */
+    SPG_DC = 3 << 11,   /* Data Cache */
+    SPG_IC = 4 << 11,   /* Instruction Cache */
+    SPG_MAC = 5 << 11,  /* Multiply-Accumulate Unit */
+    SPG_DBG = 6 << 11,  /* Debug Unit */
+    SPG_PC = 7 << 11,   /* Performance Counters Unit */
+    SPG_PM = 8 << 11,   /* Power Management Unit */
+    SPG_PIC = 9 << 11,  /* Programmable Interrupt Controller */
+    SPG_TT = 10 << 11,  /* Tick Timer */
+    SPG_FPU = 11 << 11  /* Floating Point Unit */
 };
 
 enum sp_registers {
     /* System status and control */
-    SPR_VR       = SPG_SYS + 0,    /* Version register */
-    SPR_UPR      = SPG_SYS + 1,    /* Unit Present register */
-    SPR_CPUCFGR  = SPG_SYS + 2,    /* CPU Configuration register */
-    SPR_DMMUCFGR = SPG_SYS + 3,    /* Data MMU Configuration register */
-    SPR_IMMUCFGR = SPG_SYS + 4,    /* Instruction MMU Configuration */
-    SPR_DCCFGR   = SPG_SYS + 5,    /* Data Cache Configuration register */
-    SPR_ICCFGR   = SPG_SYS + 6,    /* Instruction Cache Configuration */
-    SPR_DCFGR    = SPG_SYS + 7,    /* Debug Configuration register */
-    SPR_PCCFGR   = SPG_SYS + 8,    /* Performance Counter Configuration */
-    SPR_VR2      = SPG_SYS + 9,    /* Version register 2 */
-    SPR_AVR      = SPG_SYS + 10,   /* Architecture version register */
-    SPR_EVBAR    = SPG_SYS + 11,   /* Exception vector base address */
-    SPR_AECR     = SPG_SYS + 12,   /* Arithmetic Exception Control */
-    SPR_AESR     = SPG_SYS + 13,   /* Arithmetic Exception Status */
-    SPR_NPC      = SPG_SYS + 16,   /* Next Program Counter register */
-    SPR_SR       = SPG_SYS + 17,   /* Supervisor register */
-    SPR_PPC      = SPG_SYS + 18,   /* Previous Program Counter register */
-    SPR_FPCSR    = SPG_SYS + 20,   /* FP Control Status register */
-    SPR_ISR      = SPG_SYS + 21,   /* Implementation specific registers */
-    SPR_EPCR     = SPG_SYS + 32,   /* Exception PC registers */
-    SPR_EEAR     = SPG_SYS + 48,   /* Exception EA registers */
-    SPR_ESR      = SPG_SYS + 64,   /* Exception SR registers */
-    SPR_COREID   = SPG_SYS + 128,  /* Core ID register */
-    SPR_NUMCORES = SPG_SYS + 129,  /* Number of Cores register */
-    SPR_GPR      = SPG_SYS + 1024, /* GPRs mapped into SPR space */
+    SPR_VR = SPG_SYS + 0,         /* Version register */
+    SPR_UPR = SPG_SYS + 1,        /* Unit Present register */
+    SPR_CPUCFGR = SPG_SYS + 2,    /* CPU Configuration register */
+    SPR_DMMUCFGR = SPG_SYS + 3,   /* Data MMU Configuration register */
+    SPR_IMMUCFGR = SPG_SYS + 4,   /* Instruction MMU Configuration */
+    SPR_DCCFGR = SPG_SYS + 5,     /* Data Cache Configuration register */
+    SPR_ICCFGR = SPG_SYS + 6,     /* Instruction Cache Configuration */
+    SPR_DCFGR = SPG_SYS + 7,      /* Debug Configuration register */
+    SPR_PCCFGR = SPG_SYS + 8,     /* Performance Counter Configuration */
+    SPR_VR2 = SPG_SYS + 9,        /* Version register 2 */
+    SPR_AVR = SPG_SYS + 10,       /* Architecture version register */
+    SPR_EVBAR = SPG_SYS + 11,     /* Exception vector base address */
+    SPR_AECR = SPG_SYS + 12,      /* Arithmetic Exception Control */
+    SPR_AESR = SPG_SYS + 13,      /* Arithmetic Exception Status */
+    SPR_NPC = SPG_SYS + 16,       /* Next Program Counter register */
+    SPR_SR = SPG_SYS + 17,        /* Supervisor register */
+    SPR_PPC = SPG_SYS + 18,       /* Previous Program Counter register */
+    SPR_FPCSR = SPG_SYS + 20,     /* FP Control Status register */
+    SPR_ISR = SPG_SYS + 21,       /* Implementation specific registers */
+    SPR_EPCR = SPG_SYS + 32,      /* Exception PC registers */
+    SPR_EEAR = SPG_SYS + 48,      /* Exception EA registers */
+    SPR_ESR = SPG_SYS + 64,       /* Exception SR registers */
+    SPR_COREID = SPG_SYS + 128,   /* Core ID register */
+    SPR_NUMCORES = SPG_SYS + 129, /* Number of Cores register */
+    SPR_GPR = SPG_SYS + 1024,     /* GPRs mapped into SPR space */
 
     /* Data MMU */
-    SPR_DMMUCR   = SPG_DMMU + 0,    /* DMMU Control register */
-    SPR_DMMUPR   = SPG_DMMU + 1,    /* DMMU Protection register */
-    SPR_DTLBEIR  = SPG_DMMU + 2,    /* DMMU TLB Entry Invalidate reg */
-    SPR_DATBMR   = SPG_DMMU + 4,    /* DATB Match registers */
-    SPR_DATBTR   = SPG_DMMU + 8,    /* DATB Translate registers */
+    SPR_DMMUCR = SPG_DMMU + 0,      /* DMMU Control register */
+    SPR_DMMUPR = SPG_DMMU + 1,      /* DMMU Protection register */
+    SPR_DTLBEIR = SPG_DMMU + 2,     /* DMMU TLB Entry Invalidate reg */
+    SPR_DATBMR = SPG_DMMU + 4,      /* DATB Match registers */
+    SPR_DATBTR = SPG_DMMU + 8,      /* DATB Translate registers */
     SPR_DTLBW0MR = SPG_DMMU + 512,  /* DTLB Match registers Way 0 */
     SPR_DTLBW0TR = SPG_DMMU + 640,  /* DTLB Translate registers Way 0 */
     SPR_DTLBW1MR = SPG_DMMU + 768,  /* DTLB Match registers Way 1 */
@@ -82,11 +82,11 @@ enum sp_registers {
     SPR_DTLBW3TR = SPG_DMMU + 1408, /* DTLB Translate registers Way 3 */
 
     /* Instruction MMU */
-    SPR_IMMUCR   = SPG_IMMU + 0,    /* IMMU Control register */
-    SPR_IMMUPR   = SPG_IMMU + 1,    /* IMMU Protection register */
-    SPR_ITLBEIR  = SPG_IMMU + 2,    /* IMMU TLB Entry Invalidate reg */
-    SPR_IATBMR   = SPG_IMMU + 4,    /* IATB Match registers */
-    SPR_IATBTR   = SPG_IMMU + 8,    /* IATB Translate registers */
+    SPR_IMMUCR = SPG_IMMU + 0,      /* IMMU Control register */
+    SPR_IMMUPR = SPG_IMMU + 1,      /* IMMU Protection register */
+    SPR_ITLBEIR = SPG_IMMU + 2,     /* IMMU TLB Entry Invalidate reg */
+    SPR_IATBMR = SPG_IMMU + 4,      /* IATB Match registers */
+    SPR_IATBTR = SPG_IMMU + 8,      /* IATB Translate registers */
     SPR_ITLBW0MR = SPG_IMMU + 512,  /* ITLB Match registers Way 0 */
     SPR_ITLBW0TR = SPG_IMMU + 640,  /* ITLB Translate registers Way 0 */
     SPR_ITLBW1MR = SPG_IMMU + 768,  /* ITLB Match registers Way 1 */
@@ -97,7 +97,7 @@ enum sp_registers {
     SPR_ITLBW3TR = SPG_IMMU + 1408, /* ITLB Translate registers Way 3 */
 
     /* Data Cache */
-    SPR_DCCR  = SPG_DC + 0, /* DC Control register */
+    SPR_DCCR = SPG_DC + 0,  /* DC Control register */
     SPR_DCBPR = SPG_DC + 1, /* DC Block Prefetch register */
     SPR_DCBFR = SPG_DC + 2, /* DC Block Flush register */
     SPR_DCBIR = SPG_DC + 3, /* DC Block Invalidate register */
@@ -105,7 +105,7 @@ enum sp_registers {
     SPR_DCBLR = SPG_DC + 5, /* DC Block Lock register */
 
     /* Instruction Cache */
-    SPR_ICCR  = SPG_IC + 0, /* IC Control register */
+    SPR_ICCR = SPG_IC + 0,  /* IC Control register */
     SPR_ICBPR = SPG_IC + 1, /* IC Block Prefetch register */
     SPR_ICBIR = SPG_IC + 2, /* IC Block Invalidate register */
     SPR_ICBLR = SPG_IC + 3, /* IC Block Lock register */

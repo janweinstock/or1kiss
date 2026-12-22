@@ -299,8 +299,8 @@ constexpr u32 fl1(u32 d, u32 a) {
 
 // comparisons
 enum cond : u32 {
-    EQ  = 0x0,
-    NE  = 0x1,
+    EQ = 0x0,
+    NE = 0x1,
     GTU = 0x2,
     GEU = 0x3,
     LTU = 0x4,
@@ -346,13 +346,13 @@ constexpr u32 macrc(u32 d) {
 
 // floating point
 enum fpop : u32 {
-    FADD  = 0x0,
-    FSUB  = 0x1,
-    FMUL  = 0x2,
-    FDIV  = 0x3,
+    FADD = 0x0,
+    FSUB = 0x1,
+    FMUL = 0x2,
+    FDIV = 0x3,
     FITOF = 0x4,
     FFTOI = 0x5,
-    FREM  = 0x6,
+    FREM = 0x6,
     FMADD = 0x7,
     FSFEQ = 0x8,
     FSFNE = 0x9,
@@ -462,7 +462,7 @@ public:
         or1kiss::step_result result = or1kiss::STEP_OK;
         for (unsigned int i = 0; i < n && result == or1kiss::STEP_OK; i++) {
             unsigned int cycles = 1;
-            result              = cpu.step(cycles);
+            result = cpu.step(cycles);
         }
 
         return result;

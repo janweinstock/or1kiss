@@ -41,7 +41,7 @@ int mmu::find_empty_way(int set) const {
     u32 select = 0, oldest = 0;
     for (unsigned int way = 0; way < m_num_ways; way++) {
         u32 match = m_tlb[OR1KISS_TLB_MR(way, set)];
-        u32 age   = match & MMUM_LRU3;
+        u32 age = match & MMUM_LRU3;
         if (age >= oldest) {
             oldest = age;
             select = way;
@@ -159,8 +159,8 @@ mmu_result mmu::translate(request& req) {
             }
 
             // Access rights okay, translate address and return
-            u32 ppg  = OR1KISS_PAGE_ALIGN(*trans);
-            u32 off  = OR1KISS_PAGE_OFFSET(req.addr);
+            u32 ppg = OR1KISS_PAGE_ALIGN(*trans);
+            u32 off = OR1KISS_PAGE_OFFSET(req.addr);
             req.addr = ppg | off;
 
             // Sync request flags to page flags
@@ -180,8 +180,8 @@ mmu_result mmu::translate(request& req) {
 
     // Need to do a table walk
     u32 pte1, pte2;
-    u32 pl1idx         = bits32(req.addr, 31, 24);
-    u32 pl2idx         = bits32(req.addr, 23, 13);
+    u32 pl1idx = bits32(req.addr, 31, 24);
+    u32 pl2idx = bits32(req.addr, 23, 13);
     u32 page_directory = m_ctrl & MMUCR_PGD;
 
     // Check if a directory pointer is provided, if not fall back to
@@ -231,8 +231,8 @@ mmu_result mmu::translate(request& req) {
         trans |= MMUPTE_D;
 
     // Finish address translation
-    u32 ppg  = OR1KISS_PAGE_ALIGN(trans);
-    u32 off  = OR1KISS_PAGE_OFFSET(req.addr);
+    u32 ppg = OR1KISS_PAGE_ALIGN(trans);
+    u32 off = OR1KISS_PAGE_OFFSET(req.addr);
     req.addr = ppg | off;
 
     if (!req.is_debug()) {
@@ -240,7 +240,7 @@ mmu_result mmu::translate(request& req) {
         req.cycles += mmureq.cycles;
 
         // Find an empty location and store in TLB
-        int way                         = find_empty_way(set);
+        int way = find_empty_way(set);
         m_tlb[OR1KISS_TLB_MR(way, set)] = match;
         m_tlb[OR1KISS_TLB_TR(way, set)] = trans;
     }

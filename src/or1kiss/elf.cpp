@@ -77,18 +77,18 @@ elf_section::elf_section(Elf* elf, Elf_Scn* scn):
 
     m_flag_alloc = shdr->sh_flags & SHF_ALLOC;
     m_flag_write = shdr->sh_flags & SHF_WRITE;
-    m_flag_exec  = shdr->sh_flags & SHF_EXECINSTR;
+    m_flag_exec = shdr->sh_flags & SHF_EXECINSTR;
 
     // Check program headers for physical address
     for (unsigned int i = 0; i < ehdr->e_phnum; i++) {
         u64 start = phdr[i].p_offset;
-        u64 end   = phdr[i].p_offset + phdr[i].p_memsz;
+        u64 end = phdr[i].p_offset + phdr[i].p_memsz;
         if ((start != 0) && (shdr->sh_offset >= start) &&
             (shdr->sh_offset < end))
             m_phys_addr = phdr[i].p_paddr + (shdr->sh_addr - phdr[i].p_vaddr);
     }
 
-    Elf_Data* data      = NULL;
+    Elf_Data* data = NULL;
     unsigned int copied = 0;
     while ((copied < shdr->sh_size) && (data = elf_rawdata(scn, data))) {
         if (data->d_buf)
@@ -181,7 +181,7 @@ elf::elf(const string& fname):
 
         // Section is symbol table, so try to get a list of symbols first
         if (shdr->sh_type == SHT_SYMTAB) {
-            Elf_Data* data           = elf_getdata(scn, NULL);
+            Elf_Data* data = elf_getdata(scn, NULL);
             unsigned int num_symbols = shdr->sh_size / shdr->sh_entsize;
             Elf32_Sym* symbols = reinterpret_cast<Elf32_Sym*>(data->d_buf);
             for (unsigned int i = 0; i < num_symbols; i++) {

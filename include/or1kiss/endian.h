@@ -28,7 +28,7 @@ enum endian { ENDIAN_LITTLE = 0, ENDIAN_BIG, ENDIAN_UNKNOWN };
 
 inline endian host_endian() {
     u32 test = 1;
-    u8* p    = reinterpret_cast<u8*>(&test);
+    u8* p = reinterpret_cast<u8*>(&test);
     if (p[0] == 1)
         return ENDIAN_LITTLE;
     if (p[3] == 1)

@@ -41,24 +41,24 @@ typedef struct instruction {
 } instruction;
 
 enum decode_cache_size {
-    DECODE_CACHE_OFF       = 0,  // Decode cache disabled
-    DECODE_CACHE_SIZE_1K   = 10, // Cache holding   1k entries
-    DECODE_CACHE_SIZE_2K   = 11, // Cache holding   2k entries
-    DECODE_CACHE_SIZE_4K   = 12, // Cache holding   4k entries
-    DECODE_CACHE_SIZE_8K   = 13, // Cache holding   8k entries
-    DECODE_CACHE_SIZE_16K  = 14, // Cache holding  16k entries
-    DECODE_CACHE_SIZE_32K  = 15, // Cache holding  32k entries
-    DECODE_CACHE_SIZE_64K  = 16, // Cache holding  64k entries
+    DECODE_CACHE_OFF = 0,        // Decode cache disabled
+    DECODE_CACHE_SIZE_1K = 10,   // Cache holding   1k entries
+    DECODE_CACHE_SIZE_2K = 11,   // Cache holding   2k entries
+    DECODE_CACHE_SIZE_4K = 12,   // Cache holding   4k entries
+    DECODE_CACHE_SIZE_8K = 13,   // Cache holding   8k entries
+    DECODE_CACHE_SIZE_16K = 14,  // Cache holding  16k entries
+    DECODE_CACHE_SIZE_32K = 15,  // Cache holding  32k entries
+    DECODE_CACHE_SIZE_64K = 16,  // Cache holding  64k entries
     DECODE_CACHE_SIZE_128K = 17, // Cache holding 128k entries
     DECODE_CACHE_SIZE_256K = 18, // Cache holding 256k entries
     DECODE_CACHE_SIZE_512K = 19, // Cache holding 512k entries
-    DECODE_CACHE_SIZE_1M   = 20, // Cache holding   1M entries
-    DECODE_CACHE_SIZE_2M   = 21, // Cache holding   2M entries
-    DECODE_CACHE_SIZE_4M   = 22, // Cache holding   4M entries
-    DECODE_CACHE_SIZE_8M   = 23, // Cache holding   8M entries
-    DECODE_CACHE_SIZE_16M  = 24, // Cache holding  16M entries
-    DECODE_CACHE_SIZE_32M  = 25, // Cache holding  32M entries
-    DECODE_CACHE_SIZE_64M  = 26, // Cache holding  64M entries
+    DECODE_CACHE_SIZE_1M = 20,   // Cache holding   1M entries
+    DECODE_CACHE_SIZE_2M = 21,   // Cache holding   2M entries
+    DECODE_CACHE_SIZE_4M = 22,   // Cache holding   4M entries
+    DECODE_CACHE_SIZE_8M = 23,   // Cache holding   8M entries
+    DECODE_CACHE_SIZE_16M = 24,  // Cache holding  16M entries
+    DECODE_CACHE_SIZE_32M = 25,  // Cache holding  32M entries
+    DECODE_CACHE_SIZE_64M = 26,  // Cache holding  64M entries
     DECODE_CACHE_SIZE_128M = 27, // Cache holding 128M entries
     DECODE_CACHE_SIZE_256M = 28  // Cache holding 256M entries
 };
