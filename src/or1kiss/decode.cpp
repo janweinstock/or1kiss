@@ -70,7 +70,7 @@ static opcode decode_alu(u32 insn) {
             return ORBIS32_DIVU;
         case 0xb:
             return ORBIS32_MULU;
-        case 0xc:
+        case 0xd:
             return ORBIS32_MULDU;
         default:
             return INVALID_OPCODE;
@@ -1242,7 +1242,7 @@ void or1k::decode_orbis32_msbu(instruction* ci) {
 }
 
 void or1k::decode_orbis32_macrc(instruction* ci) {
-    u32 d = bits32(m_insn, 25, 17);
+    u32 d = bits32(m_insn, 25, 21);
 
     ci->dest = gpr + d;
     ci->exec = &or1k::execute_orbis32_macrc;
