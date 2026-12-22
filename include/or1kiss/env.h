@@ -268,13 +268,16 @@ inline unsigned char* env::get_insn_ptr(u32 addr) const {
 }
 
 inline unsigned char* env::direct_memory_ptr(request& req) const {
+    unsigned char* ptr = NULL;
     if (req.is_dmem()) {
-        req.cycles += m_data_cycles;
-        return get_data_ptr(req.addr);
+        if ((ptr = get_data_ptr(req.addr)))
+            req.cycles += m_data_cycles;
     } else {
-        req.cycles += m_insn_cycles;
-        return get_insn_ptr(req.addr);
+        if ((ptr = get_insn_ptr(req.addr)))
+            req.cycles += m_insn_cycles;
     }
+
+    return ptr;
 }
 
 template <typename T>
@@ -320,11 +323,12 @@ inline bool env::read_dbg(u32 addr, T& val) {
 
 template <typename T>
 inline bool env::write(u32 addr, const T& val, u64& cycles) {
+    T data(val);
     request req;
     req.set_dmem();
     req.set_write();
     req.addr = addr;
-    req.data = &val;
+    req.data = &data;
     req.size = sizeof(val);
     req.cycles = 0;
 
@@ -335,12 +339,13 @@ inline bool env::write(u32 addr, const T& val, u64& cycles) {
 
 template <typename T>
 inline bool env::write_dbg(u32 addr, const T& val) {
+    T data(val);
     request req;
     req.set_dmem();
     req.set_write();
     req.set_debug();
     req.addr = addr;
-    req.data = &val;
+    req.data = &data;
     req.size = sizeof(val);
     req.cycles = 0;
 

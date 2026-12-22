@@ -71,7 +71,6 @@ response env::convert_and_transact(request& req) {
     // Send request to the simulation system
     unsigned char* ptr = direct_memory_ptr(req);
     if (ptr != NULL) {
-        req.cycles += m_data_cycles;
         if (req.is_exclusive())
             resp = exclusive_access(ptr, req);
         else if (req.is_read())
@@ -87,7 +86,9 @@ response env::convert_and_transact(request& req) {
 
     // Convert simulation endian to host endian
     if (conversion_necessary) {
-        req.data = memcpyswp(org, req.data, req.size);
+        if (req.is_read())
+            memcpyswp(org, req.data, req.size);
+        req.data = org;
         if (req.size > sizeof(buf))
             free(tmp);
     }
