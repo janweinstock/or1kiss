@@ -267,6 +267,22 @@ TEST_F(fpu, single_exception) {
     EXPECT_EQ(m.sr(), sr);
 }
 
+TEST_F(fpu, exception_in_delay_slot) {
+    m.set_spr(SPR_FPCSR, FPS_FPEE);
+    m.gpr(4) = f2u(1.0f);
+    m.gpr(5) = f2u(0.0f);
+    m.load({
+        insn::j(8),                     // 0x100
+        insn::lfs(insn::FDIV, 3, 4, 5), // 0x104: delay slot
+    });
+
+    EXPECT_EQ(m.step(2), STEP_OK);
+    EXPECT_EQ(u2f(m.gpr(3)), inf32);
+    EXPECT_EQ(m.pc(), VEC_FP);
+    EXPECT_EQ(m.spr(SPR_EPCR), 0x100); // need to restart at the jump
+    EXPECT_TRUE(m.sr() & SR_DSX);
+}
+
 TEST_F(fpu, double_arithmetic) {
     EXPECT_EQ(run(insn::FADD, 1.5, 2.25), 3.75);
     EXPECT_EQ(run(insn::FADD, 1e300, 1e-300), 1e300);

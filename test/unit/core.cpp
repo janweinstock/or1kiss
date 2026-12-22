@@ -368,6 +368,24 @@ TEST_F(core, exception_in_delay_slot) {
     EXPECT_EQ(m.pc(), VEC_TRAP + 8);
 }
 
+TEST_F(core, syscall_in_delay_slot) {
+    m.load({
+        insn::j(8),   // 0x100
+        insn::sys(0), // 0x104: delay slot
+    });
+
+    EXPECT_EQ(m.step(2), STEP_OK);
+    EXPECT_EQ(m.pc(), VEC_SYSCALL);
+    EXPECT_EQ(m.spr(SPR_EPCR), 0x100); // need to restart at the jump
+    EXPECT_TRUE(m.sr() & SR_DSX);
+    EXPECT_FALSE(m.spr(SPR_ESR) & SR_DSX);
+
+    // the outstanding jump must have been cancelled
+    m.load({ insn::nop(), insn::nop() }, VEC_SYSCALL);
+    EXPECT_EQ(m.step(2), STEP_OK);
+    EXPECT_EQ(m.pc(), VEC_SYSCALL + 8);
+}
+
 TEST_F(core, exception_vector_base) {
     m.set_spr(SPR_EVBAR, 0x4000);
     EXPECT_EQ(m.spr(SPR_EVBAR), 0x4000);
