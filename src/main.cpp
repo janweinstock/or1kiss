@@ -113,20 +113,21 @@ int main(int argc, char** argv) {
         timeval t1, t2;
         gettimeofday(&t1, NULL);
 
+        or1kiss::step_result result = or1kiss::STEP_OK;
         if (debugport == 0) {
             if (ninsns > 0)
-                sim.step(ninsns);
+                result = sim.step(ninsns);
             else
-                sim.run();
+                result = sim.run();
         } else {
             or1kiss::gdb debugger(sim, debugport);
             if (elf)
                 debugger.set_elf(elf.get());
             debugger.show_warnings(show_warn);
             if (ninsns > 0)
-                debugger.step(ninsns);
+                result = debugger.step(ninsns);
             else
-                debugger.run();
+                result = debugger.run();
         }
 
         gettimeofday(&t2, NULL);
@@ -141,6 +142,10 @@ int main(int argc, char** argv) {
         printf("# sim duration : %.4f seconds\n", duration);
         printf("# sim speed    : %.4f MIPS\n", mips);
         printf("# time taken   : %.4f seconds\n", t);
+
+        // forward the exit code of the simulated program (passed in r3)
+        if (result == or1kiss::STEP_EXIT)
+            return sim.gpr[3] & 0xff;
 
         return EXIT_SUCCESS;
 
