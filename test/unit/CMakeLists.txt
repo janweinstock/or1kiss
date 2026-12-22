@@ -31,3 +31,4 @@ endmacro()
 
 or1kiss_unit_test(version)
 or1kiss_unit_test(decode)
+or1kiss_unit_test(alu)
