@@ -180,6 +180,29 @@ static string reg_b(u32 insn) {
     return ss.str();
 }
 
+// double precision operands live in register pairs, the second register is
+// either the next or the one after next, depending on the offset bit
+static string pair_d(u32 insn) {
+    u32 reg = bits32(insn, 25, 21);
+    std::stringstream ss;
+    ss << "r" << reg << ",r" << ((reg + 1 + bit32(insn, 10)) & 0x1f);
+    return ss.str();
+}
+
+static string pair_a(u32 insn) {
+    u32 reg = bits32(insn, 20, 16);
+    std::stringstream ss;
+    ss << "r" << reg << ",r" << ((reg + 1 + bit32(insn, 9)) & 0x1f);
+    return ss.str();
+}
+
+static string pair_b(u32 insn) {
+    u32 reg = bits32(insn, 15, 11);
+    std::stringstream ss;
+    ss << "r" << reg << ",r" << ((reg + 1 + bit32(insn, 8)) & 0x1f);
+    return ss.str();
+}
+
 static string imm_i(u32 insn) {
     s32 imm = static_cast<s32>(sign_extend32(insn, 15));
     std::stringstream ss;
@@ -245,6 +268,18 @@ void disassemble(ostream& os, u32 insn) {
         return;
     }
 
+    // Instructions without parameters
+    switch (opcode) {
+    case ORBIS32_MSYNC:
+    case ORBIS32_PSYNC:
+    case ORBIS32_CSYNC:
+    case ORBIS32_RFE:
+        os << g_opcode_str[opcode];
+        return;
+    default:
+        break;
+    }
+
     // Decode opcode
     os.width(7);
     os.fill(' ');
@@ -280,6 +315,7 @@ void disassemble(ostream& os, u32 insn) {
         os << " " << reg_b(insn);
         break;
 
+    case ORBIS32_LWA:
     case ORBIS32_LWZ:
     case ORBIS32_LWS:
     case ORBIS32_LHZ:
@@ -290,6 +326,7 @@ void disassemble(ostream& os, u32 insn) {
            << ")";
         break;
 
+    case ORBIS32_SWA:
     case ORBIS32_SW:
     case ORBIS32_SH:
     case ORBIS32_SB:
@@ -317,12 +354,28 @@ void disassemble(ostream& os, u32 insn) {
     case ORBIS32_SRA:
     case ORBIS32_ROR:
     case ORBIS32_MULU:
-    case ORBIS32_MULDU:
     case ORBIS32_DIVU:
     case ORBIS32_MUL:
-    case ORBIS32_MULD:
     case ORBIS32_DIV:
         os << " " << reg_d(insn) << "," << reg_a(insn) << "," << reg_b(insn);
+        break;
+    case ORBIS32_MULD:
+    case ORBIS32_MULDU:
+    case ORBIS32_MAC:
+    case ORBIS32_MACU:
+    case ORBIS32_MSB:
+    case ORBIS32_MSBU:
+        os << " " << reg_a(insn) << "," << reg_b(insn);
+        break;
+    case ORBIS32_MACI:
+        os << " " << reg_a(insn) << "," << imm_i(insn);
+        break;
+    case ORBIS32_MACRC:
+        os << " " << reg_d(insn);
+        break;
+    case ORBIS32_SYS:
+    case ORBIS32_TRAP:
+        os << " " << imm_k(insn);
         break;
 
     case ORBIS32_FF1:
@@ -333,12 +386,12 @@ void disassemble(ostream& os, u32 insn) {
     case ORBIS32_ADDI:
     case ORBIS32_ADDIC:
     case ORBIS32_XORI:
+    case ORBIS32_MULI:
         os << " " << reg_d(insn) << "," << reg_a(insn) << "," << imm_i(insn);
         break;
 
     case ORBIS32_ANDI:
     case ORBIS32_ORI:
-    case ORBIS32_MULI:
         os << " " << reg_d(insn) << "," << reg_a(insn) << "," << imm_k(insn);
         break;
 
@@ -404,23 +457,21 @@ void disassemble(ostream& os, u32 insn) {
     case ORFPX64_DIV:
     case ORFPX64_REM:
     case ORFPX64_MADD:
-        os << " " << reg_d(insn) << "," << reg_a(insn) << "," << reg_b(insn);
+        os << " " << pair_d(insn) << "," << pair_a(insn) << ","
+           << pair_b(insn);
         break;
-
     case ORFPX64_ITOF:
     case ORFPX64_FTOI:
-        os << " " << reg_d(insn) << "," << reg_a(insn);
+        os << " " << pair_d(insn) << "," << pair_a(insn);
         break;
-
     case ORFPX64_SFEQ:
     case ORFPX64_SFNE:
     case ORFPX64_SFGT:
     case ORFPX64_SFGE:
     case ORFPX64_SFLT:
     case ORFPX64_SFLE:
-        os << " " << reg_a(insn) << "," << reg_b(insn);
+        os << " " << pair_a(insn) << "," << pair_b(insn);
         break;
-
     default:
         break;
     }
