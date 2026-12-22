@@ -1,7 +1,8 @@
 # Ignore build directories
 BUILD*
+build*
 
-# Ingore build files
+# Ignore build files
 *.o
 *.a
 *.so
@@ -11,14 +12,20 @@ BUILD*
 # Ignore setup files
 setup.sh
 
+# Ignore vscode project files
+.vscode
+
 # Ignore eclipse project files
 .project
 .cproject
 .settings
+.pydevproject
 
-# Ignore clangd
-.clangd
+# Ignore clion project files
+.idea
 
 # Apple specific
 .DS_Store
 
+# Language server
+.clangd
