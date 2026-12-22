@@ -70,7 +70,7 @@ elf_section::elf_section(Elf* elf, Elf_Scn* scn):
 
     m_name = std::string(name);
     m_size = shdr->sh_size;
-    m_data = new unsigned char[m_size];
+    m_data = new unsigned char[m_size]();
 
     m_virt_addr = shdr->sh_addr;
     m_phys_addr = shdr->sh_addr;
@@ -88,11 +88,14 @@ elf_section::elf_section(Elf* elf, Elf_Scn* scn):
             m_phys_addr = phdr[i].p_paddr + (shdr->sh_addr - phdr[i].p_vaddr);
     }
 
+    // Sections without file contents (e.g. bss) are all zero
     Elf_Data* data = NULL;
     unsigned int copied = 0;
-    while ((copied < shdr->sh_size) && (data = elf_rawdata(scn, data))) {
+    while ((copied < m_size) && (data = elf_rawdata(scn, data))) {
+        size_t n = min<size_t>(data->d_size, m_size - copied);
         if (data->d_buf)
-            std::memcpy(m_data + copied, data->d_buf, data->d_size);
+            std::memcpy(m_data + copied, data->d_buf, n);
+        copied += n;
     }
 }
 
@@ -137,28 +140,14 @@ void elf_section::load(env* e, bool verbose) {
     }
 }
 
-elf::elf(const string& fname):
-    m_filename(fname), m_endianess(), m_entry(), m_sections(), m_symbols() {
-    if (elf_version(EV_CURRENT) == EV_NONE)
-        OR1KISS_ERROR(elf_errmsg(-1));
-
-    int fd = open(m_filename.c_str(), O_RDONLY, 0);
-    if (fd < 0) {
-        OR1KISS_ERROR(strerror(errno));
-    }
-
-    Elf* e = elf_begin(fd, ELF_C_READ, NULL);
-    if (e == NULL)
-        OR1KISS_ERROR(elf_errmsg(-1));
-
-    if (elf_kind(e) != ELF_K_ELF) {
-        OR1KISS_ERROR("File '%s' is not an ELF object\n", fname.c_str());
-    }
+void elf::parse(Elf* e) {
+    if (elf_kind(e) != ELF_K_ELF)
+        OR1KISS_ERROR("File '%s' is not an ELF object", m_filename.c_str());
 
     // Get executable header (will fail when a 64 bit binary is loaded)
     Elf32_Ehdr* ehdr = elf32_getehdr(e);
     if (ehdr == NULL)
-        OR1KISS_ERROR(elf_errmsg(-1));
+        OR1KISS_ERROR("%s", elf_errmsg(-1));
 
     switch (ehdr->e_ident[EI_DATA]) {
     case ELFDATA2LSB:
@@ -177,17 +166,20 @@ elf::elf(const string& fname):
     while ((scn = elf_nextscn(e, scn)) != 0) {
         Elf32_Shdr* shdr = elf32_getshdr(scn);
         if (shdr == NULL)
-            OR1KISS_ERROR(elf_errmsg(-1));
+            OR1KISS_ERROR("%s", elf_errmsg(-1));
 
         // Section is symbol table, so try to get a list of symbols first
         if (shdr->sh_type == SHT_SYMTAB) {
             Elf_Data* data = elf_getdata(scn, NULL);
-            unsigned int num_symbols = shdr->sh_size / shdr->sh_entsize;
+            if (data == NULL || shdr->sh_entsize == 0)
+                OR1KISS_ERROR("Invalid symbol table in ELF file");
+
+            unsigned int num_symbols = data->d_size / sizeof(Elf32_Sym);
             Elf32_Sym* symbols = reinterpret_cast<Elf32_Sym*>(data->d_buf);
             for (unsigned int i = 0; i < num_symbols; i++) {
                 char* name = elf_strptr(e, shdr->sh_link, symbols[i].st_name);
                 if (name == NULL)
-                    OR1KISS_ERROR(elf_errmsg(-1));
+                    OR1KISS_ERROR("%s", elf_errmsg(-1));
 
                 elf_symbol* sym = new elf_symbol(name, symbols + i);
                 m_symbols.push_back(sym);
@@ -208,6 +200,42 @@ elf::elf(const string& fname):
 
     // Get program entry address and endianess from header
     m_entry = to_phys(ehdr->e_entry);
+}
+
+void elf::cleanup() {
+    for (unsigned int i = 0; i < m_symbols.size(); i++)
+        delete m_symbols[i];
+    for (unsigned int i = 0; i < m_sections.size(); i++)
+        delete m_sections[i];
+
+    m_symbols.clear();
+    m_sections.clear();
+}
+
+elf::elf(const string& fname):
+    m_filename(fname), m_endianess(), m_entry(), m_sections(), m_symbols() {
+    if (elf_version(EV_CURRENT) == EV_NONE)
+        OR1KISS_ERROR("%s", elf_errmsg(-1));
+
+    int fd = open(m_filename.c_str(), O_RDONLY, 0);
+    if (fd < 0)
+        OR1KISS_ERROR("Cannot open '%s' (%s)", fname.c_str(), strerror(errno));
+
+    Elf* e = elf_begin(fd, ELF_C_READ, NULL);
+    if (e == NULL) {
+        close(fd);
+        OR1KISS_ERROR("%s", elf_errmsg(-1));
+    }
+
+    // Make sure to not leak anything in case the file turns out to be bad
+    try {
+        parse(e);
+    } catch (...) {
+        cleanup();
+        elf_end(e);
+        close(fd);
+        throw;
+    }
 
     // Close file and elf library
     elf_end(e);
@@ -215,11 +243,7 @@ elf::elf(const string& fname):
 }
 
 elf::~elf() {
-    for (unsigned int i = 0; i < m_symbols.size(); i++)
-        delete m_symbols[i];
-
-    for (unsigned int i = 0; i < m_sections.size(); i++)
-        delete m_sections[i];
+    cleanup();
 }
 
 u64 elf::to_phys(u64 virt_addr) const {

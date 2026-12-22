@@ -114,6 +114,9 @@ private:
     vector<elf_section*> m_sections;
     vector<elf_symbol*> m_symbols;
 
+    void parse(Elf* e);
+    void cleanup();
+
     // Disabled
     elf();
     elf(const elf&);
