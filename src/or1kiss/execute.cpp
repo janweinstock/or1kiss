@@ -1146,6 +1146,7 @@ void or1k::execute_orfpx64_madd(instruction* ci) {
 }
 
 void or1k::execute_orfpx64_itof(instruction* ci) {
+    u32 d = 1 + bit32(ci->insn, 10);
     u32 a = 1 + bit32(ci->insn, 9);
 
     double_register src1, dest;
@@ -1154,11 +1155,12 @@ void or1k::execute_orfpx64_itof(instruction* ci) {
 
     dest.d = src1.i;
 
-    *(ci->dest + 1) = dest.hi;
+    *(ci->dest + d) = dest.hi;
     *(ci->dest + 0) = dest.lo;
 }
 
 void or1k::execute_orfpx64_ftoi(instruction* ci) {
+    u32 d = 1 + bit32(ci->insn, 10);
     u32 a = 1 + bit32(ci->insn, 9);
 
     double_register src1, dest;
@@ -1167,7 +1169,7 @@ void or1k::execute_orfpx64_ftoi(instruction* ci) {
 
     dest.i = src1.d;
 
-    *(ci->dest + 1) = dest.hi;
+    *(ci->dest + d) = dest.hi;
     *(ci->dest + 0) = dest.lo;
 }
 
