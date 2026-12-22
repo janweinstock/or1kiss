@@ -16,12 +16,11 @@
  #                                                                            #
  ##############################################################################
 
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.16)
 project(or1kiss VERSION 2022.04.10 LANGUAGES C CXX)
 
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
-include(GenVersionInfo)
-include(Sanitizer)
+include(common)
 
 find_package(LibELF REQUIRED)
 find_package(Threads REQUIRED)
@@ -53,7 +52,7 @@ add_library(or1kiss STATIC
             ${src}/or1kiss/exception.cpp
             ${src}/or1kiss/tracing.cpp)
 
-target_compile_options(or1kiss PRIVATE -Wall -Werror)
+target_compile_options(or1kiss PRIVATE ${MWR_COMPILER_WARN_FLAGS})
 target_compile_features(or1kiss PRIVATE cxx_std_17)
 target_include_directories(or1kiss PUBLIC ${inc})
 target_include_directories(or1kiss PUBLIC ${gen})
