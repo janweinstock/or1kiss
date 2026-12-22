@@ -30,3 +30,4 @@ macro(or1kiss_unit_test test)
 endmacro()
 
 or1kiss_unit_test(version)
+or1kiss_unit_test(decode)

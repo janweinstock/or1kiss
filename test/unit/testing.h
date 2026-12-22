@@ -258,7 +258,7 @@ constexpr u32 mulu(u32 d, u32 a, u32 b) {
 }
 
 constexpr u32 muldu(u32 a, u32 b) {
-    return rdab(0x38, 0, a, b, 0x30c);
+    return rdab(0x38, 0, a, b, 0x30d);
 }
 
 constexpr u32 exths(u32 d, u32 a) {
@@ -366,8 +366,10 @@ constexpr u32 lfs(fpop op, u32 d, u32 a, u32 b) {
     return rdab(0x32, d, a, b, op);
 }
 
-constexpr u32 lfd(fpop op, u32 d, u32 a, u32 b) {
-    return rdab(0x32, d, a, b, 0x10 | op);
+// double precision operands are register pairs, bits 2..0 of pairs select
+// the distance between the registers of the d, a and b pair, respectively
+constexpr u32 lfd(fpop op, u32 d, u32 a, u32 b, u32 pairs = 0) {
+    return rdab(0x32, d, a, b, (pairs & 7) << 8 | 0x10 | op);
 }
 
 } // namespace insn
