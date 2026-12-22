@@ -1,0 +1,54 @@
+name: coverage
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  coverage:
+    name: coverage
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        submodules: 'recursive'
+
+    - name: Setup
+      uses: ./.github/actions/setup
+      with:
+        packages: gcovr
+
+    - name: Build & Test
+      run: cmake --workflow --preset gcc-coverage
+
+    - name: Generate Coverage Report
+      run: |
+        mkdir -p ${{github.event.repository.name}}-coverage-report
+        gcovr --html-details -f 'include/*' -f 'src/*' \
+              --output ${{github.event.repository.name}}-coverage-report/${{github.event.repository.name}}.html \
+              --exclude-lines-by-pattern '\s*OR1KISS_ERROR.*' \
+              --print-summary BUILD/gcc-coverage/.BUILD
+
+    - name: Upload Coverage Report
+      uses: actions/upload-artifact@v4
+      if: '!cancelled()'
+      with:
+        retention-days: 7
+        name: ${{github.event.repository.name}}-coverage-report
+        path: ${{github.event.repository.name}}-coverage-report/
+
+    - name: Upload Logs
+      uses: actions/upload-artifact@v4
+      if: '!cancelled()'
+      with:
+        name: ${{github.event.repository.name}}-logs-gcc-coverage
+        path: |
+            BUILD/gcc-coverage/.BUILD/.ninja_log
+            BUILD/gcc-coverage/.BUILD/CMakeCache.txt
+            BUILD/gcc-coverage/.BUILD/Testing/Temporary/LastTest.log
+        include-hidden-files: true
+        retention-days: 7

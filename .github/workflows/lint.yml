@@ -6,13 +6,9 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  BUILD_TYPE: Release
-  CXX: clang++
-  CC: clang
-
 jobs:
   lint:
+    name: lint
     runs-on: ubuntu-24.04
 
     steps:
@@ -21,36 +17,22 @@ jobs:
       with:
         submodules: 'recursive'
 
-    - name: Setup libelf
-      run: sudo apt-get install libelf-dev clang-tidy
-
-    - name: Setup cross-compiler
-      id: cross-compiler
-      uses: actions/cache@v6
+    - name: Setup
+      uses: ./.github/actions/setup
       with:
-        path: cross-compiler
-        key: cross-compiler-gcc-12.0.1
+        packages: clang clang-tidy
 
-    - name: Download cross-compiler
-      if: steps.cross-compiler.outputs.cache-hit != 'true'
-      run: |
-        mkdir cross-compiler
-        cd cross-compiler
-        release=or1k-elf-12.0.1-20220210-20220304.tar
-        wget --quiet https://github.com/openrisc/or1k-gcc/releases/download/or1k-12.0.1-20220210-20220304/$release.xz
-        unxz $release.xz
-        tar xf $release
+    - name: Build & Test
+      run: cmake --workflow --preset clang-tidy
 
-    - name: Configure cross-compiler
-      run: echo ${{github.workspace}}/cross-compiler/or1k-elf/bin >> $GITHUB_PATH
-
-    - name: Configure
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DOR1KISS_BUILD_SIM=ON -DOR1KISS_BUILD_SW=ON -DOR1KISS_LINTER=clang-tidy .
-
-    - name: Build
-      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
-
-    - name: Test
-      working-directory: ${{github.workspace}}/build
-      run: ctest -C ${{env.BUILD_TYPE}} --output-on-failure
-
+    - name: Upload Logs
+      uses: actions/upload-artifact@v4
+      if: '!cancelled()'
+      with:
+        name: ${{github.event.repository.name}}-logs-clang-tidy
+        path: |
+            BUILD/clang-tidy/.BUILD/.ninja_log
+            BUILD/clang-tidy/.BUILD/CMakeCache.txt
+            BUILD/clang-tidy/.BUILD/Testing/Temporary/LastTest.log
+        include-hidden-files: true
+        retention-days: 7
