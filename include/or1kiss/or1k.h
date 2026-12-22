@@ -742,7 +742,7 @@ inline void or1k::reset_exclusive() {
 }
 
 inline bool or1k::is_decode_cache_off() const {
-    return m_decode_cache.is_enabled();
+    return !m_decode_cache.is_enabled();
 }
 
 inline void or1k::setup_fp_round_mode() {

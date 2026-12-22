@@ -73,7 +73,7 @@ private:
 
 public:
     decode_cache_size get_size() const { return m_size; }
-    bool is_enabled() const { return m_size == DECODE_CACHE_OFF; }
+    bool is_enabled() const { return m_size != DECODE_CACHE_OFF; }
 
     decode_cache(decode_cache_size size);
     virtual ~decode_cache();
