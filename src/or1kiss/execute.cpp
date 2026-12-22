@@ -383,11 +383,11 @@ void or1k::execute_orbis32_add(instruction* ci) {
 void or1k::execute_orbis32_addc(instruction* ci) {
     u32 src1 = *ci->src1;
     u32 src2 = *ci->src2;
+    u32 carry = (m_status & SR_CY) ? 1 : 0;
 
     // Perform operation
-    u32 result = src1 + src2;
-    if (m_status & SR_CY)
-        result++;
+    u64 wide = static_cast<u64>(src1) + src2 + carry;
+    u32 result = static_cast<u32>(wide);
     *ci->dest = result;
 
     // Clear overflow flags
@@ -395,7 +395,7 @@ void or1k::execute_orbis32_addc(instruction* ci) {
     m_status &= ~SR_OV;
 
     // Check for unsigned overflow
-    if (result < src1) {
+    if (wide > numeric_limits<u32>::max()) {
         m_status |= SR_CY;
 
         // If enabled, set range exception here
@@ -406,13 +406,9 @@ void or1k::execute_orbis32_addc(instruction* ci) {
     }
 
     // Check for signed overflow
-    s32 src1s = static_cast<s32>(src1);
-    s32 src2s = static_cast<s32>(src2);
-    s32 results = static_cast<s32>(result);
-    if (((src1s < 0) && (src2s < 0) &&
-         (results >= 0)) || // neg + neg should always be neg
-        ((src1s >= 0) && (src2s >= 0) &&
-         (results < 0))) { // pos + pos should always be pos
+    s64 exact = static_cast<s64>(static_cast<s32>(src1)) +
+                static_cast<s64>(static_cast<s32>(src2)) + carry;
+    if (exact != static_cast<s32>(result)) {
         m_status |= SR_OV;
 
         // If enabled, set range exception here
@@ -543,7 +539,7 @@ void or1k::execute_orbis32_ror(instruction* ci) {
 
     u32 rotate = *b & 0x1f;
 
-    *d = (*a >> rotate) | (*a << (31 - rotate));
+    *d = rotate ? (*a >> rotate) | (*a << (32 - rotate)) : *a;
 }
 
 void or1k::execute_orbis32_mul(instruction* ci) {
@@ -592,45 +588,22 @@ void or1k::execute_orbis32_muld(instruction* ci) {
     s64 src1 = static_cast<s64>(static_cast<s32>(*ci->src1));
     s64 src2 = static_cast<s64>(static_cast<s32>(*ci->src2));
 
-    // Perform operation
-    s64 result = src1 * src2;
-    m_mac.hi = static_cast<u32>(static_cast<s32>(result >> 32));
-    m_mac.lo = static_cast<u32>(static_cast<s32>(result >> 0));
-
-    // Clear overflow flag
+    // The 64 bit result of a 32 bit multiplication can never overflow
+    u64 result = static_cast<u64>(src1 * src2);
+    m_mac.hi = static_cast<u32>(result >> 32);
+    m_mac.lo = static_cast<u32>(result >> 0);
     m_status &= ~SR_OV;
-
-    // Check for signed overflow
-    if ((result > numeric_limits<s32>::max()) ||
-        (result < numeric_limits<s32>::min())) {
-        m_status |= SR_OV;
-        if ((m_status & SR_OVE) && (m_aecr & AE_OVMULE)) {
-            m_aesr |= AE_OVMULE;
-            exception(EX_RANGE);
-        }
-    }
 }
 
 void or1k::execute_orbis32_muldu(instruction* ci) {
     u64 src1 = static_cast<u64>(*ci->src1);
     u64 src2 = static_cast<u64>(*ci->src2);
 
-    // Perform operation
+    // The 64 bit result of a 32 bit multiplication can never overflow
     u64 result = src1 * src2;
     m_mac.hi = static_cast<u32>(result >> 32);
     m_mac.lo = static_cast<u32>(result >> 0);
-
-    // Clear carry flag
     m_status &= ~SR_CY;
-
-    // Check for signed overflow
-    if (result > std::numeric_limits<u32>::max()) {
-        m_status |= SR_CY;
-        if ((m_status & SR_OVE) && (m_aecr & AE_CYMULE)) {
-            m_aesr |= AE_CYMULE;
-            exception(EX_RANGE);
-        }
-    }
 }
 
 void or1k::execute_orbis32_div(instruction* ci) {
@@ -644,6 +617,18 @@ void or1k::execute_orbis32_div(instruction* ci) {
             m_aesr |= AE_DBZE;
             exception(EX_RANGE);
         }
+        return;
+    }
+
+    // The result of this division cannot be represented using 32 bits
+    if (src1 == numeric_limits<s32>::min() && src2 == -1) {
+        *ci->dest = static_cast<u32>(src1);
+        m_status |= SR_OV;
+        if ((m_status & SR_OVE) && (m_aecr & AE_OVMULE)) {
+            m_aesr |= AE_OVMULE;
+            exception(EX_RANGE);
+        }
+
         return;
     }
 
@@ -774,15 +759,18 @@ void or1k::execute_orbis32_mac(instruction* ci) {
     s64 src1 = static_cast<s64>(static_cast<s32>(*ci->src1));
     s64 src2 = static_cast<s64>(static_cast<s32>(*ci->src2));
 
-    s64 result = static_cast<s64>(m_mac.hi) << 32 | static_cast<s64>(m_mac.lo);
-    result += src1 * src2;
+    u64 mac = static_cast<u64>(m_mac.hi) << 32 | static_cast<u64>(m_mac.lo);
+    s64 result;
 
-    m_mac.hi = static_cast<u32>(static_cast<u64>(result >> 32));
-    m_mac.lo = static_cast<u32>(static_cast<u64>(result >> 0));
+    // Overflow refers to the 64 bit accumulator, not to the multiplication
+    bool overflow = __builtin_add_overflow(static_cast<s64>(mac), src1 * src2,
+                                           &result);
+
+    m_mac.hi = static_cast<u32>(static_cast<u64>(result) >> 32);
+    m_mac.lo = static_cast<u32>(static_cast<u64>(result) >> 0);
 
     m_status &= ~SR_OV;
-    if ((result > std::numeric_limits<s32>::max()) ||
-        (result < std::numeric_limits<s32>::min())) {
+    if (overflow) {
         m_status |= SR_OV;
         if ((m_status & SR_OVE) && (m_aecr & AE_OVMACADDE)) {
             m_aesr |= AE_OVMACADDE;
@@ -795,14 +783,15 @@ void or1k::execute_orbis32_macu(instruction* ci) {
     u64 src1 = static_cast<u64>(*ci->src1);
     u64 src2 = static_cast<u64>(*ci->src2);
 
-    u64 result = static_cast<u64>(m_mac.hi) << 32 | static_cast<u64>(m_mac.lo);
-    result += src1 * src2;
+    u64 mac = static_cast<u64>(m_mac.hi) << 32 | static_cast<u64>(m_mac.lo);
+    u64 result = mac + src1 * src2;
 
     m_mac.hi = static_cast<u32>(result >> 32);
     m_mac.lo = static_cast<u32>(result);
 
+    // Carry refers to the 64 bit accumulator, not to the multiplication
     m_status &= ~SR_CY;
-    if (result > std::numeric_limits<u32>::max()) {
+    if (result < mac) {
         m_status |= SR_CY;
         if ((m_status & SR_OVE) && (m_aecr & AE_CYMACADDE)) {
             m_aesr |= AE_CYMACADDE;
@@ -815,15 +804,18 @@ void or1k::execute_orbis32_msb(instruction* ci) {
     s64 src1 = static_cast<s64>(static_cast<s32>(*ci->src1));
     s64 src2 = static_cast<s64>(static_cast<s32>(*ci->src2));
 
-    s64 result = static_cast<s64>(m_mac.hi) << 32 | static_cast<s64>(m_mac.lo);
-    result -= src1 * src2;
+    u64 mac = static_cast<u64>(m_mac.hi) << 32 | static_cast<u64>(m_mac.lo);
+    s64 result;
 
-    m_mac.hi = static_cast<u32>(static_cast<u64>(result >> 32));
-    m_mac.lo = static_cast<u32>(static_cast<u64>(result >> 0));
+    // Overflow refers to the 64 bit accumulator, not to the multiplication
+    bool overflow = __builtin_sub_overflow(static_cast<s64>(mac), src1 * src2,
+                                           &result);
+
+    m_mac.hi = static_cast<u32>(static_cast<u64>(result) >> 32);
+    m_mac.lo = static_cast<u32>(static_cast<u64>(result) >> 0);
 
     m_status &= ~SR_OV;
-    if ((result > std::numeric_limits<s32>::max()) ||
-        (result < std::numeric_limits<s32>::min())) {
+    if (overflow) {
         m_status |= SR_OV;
         if ((m_status & SR_OVE) && (m_aecr & AE_OVMACADDE)) {
             m_aesr |= AE_OVMACADDE;
@@ -836,14 +828,15 @@ void or1k::execute_orbis32_msbu(instruction* ci) {
     u64 src1 = static_cast<u64>(*ci->src1);
     u64 src2 = static_cast<u64>(*ci->src2);
 
-    u64 result = static_cast<u64>(m_mac.hi) << 32 | static_cast<u64>(m_mac.lo);
-    result -= src1 * src2;
+    u64 mac = static_cast<u64>(m_mac.hi) << 32 | static_cast<u64>(m_mac.lo);
+    u64 result = mac - src1 * src2;
 
     m_mac.hi = static_cast<u32>(result >> 32);
     m_mac.lo = static_cast<u32>(result);
 
+    // Carry refers to the 64 bit accumulator, not to the multiplication
     m_status &= ~SR_CY;
-    if (result > std::numeric_limits<u32>::max()) {
+    if (result > mac) {
         m_status |= SR_CY;
         if ((m_status & SR_OVE) && (m_aecr & AE_CYMACADDE)) {
             m_aesr |= AE_CYMACADDE;
