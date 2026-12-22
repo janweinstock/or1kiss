@@ -12,85 +12,120 @@ level simulators, e.g. SystemC and TLM based virtual platforms.
 [![Sanitizer Status](https://github.com/janweinstock/or1kiss/actions/workflows/asan.yml/badge.svg)](https://github.com/janweinstock/or1kiss/actions/workflows/asan.yml)
 [![Lint Status](https://github.com/janweinstock/or1kiss/actions/workflows/lint.yml/badge.svg)](https://github.com/janweinstock/or1kiss/actions/workflows/lint.yml)
 [![Style Check](https://github.com/janweinstock/or1kiss/actions/workflows/style.yml/badge.svg)](https://github.com/janweinstock/or1kiss/actions/workflows/style.yml)
+[![Coverage Status](https://github.com/janweinstock/or1kiss/actions/workflows/coverage.yml/badge.svg)](https://github.com/janweinstock/or1kiss/actions/workflows/coverage.yml)
 
 ----
 ## Build & Installation
 Currently, only Linux builds are supported. OSX builds may be possible, but
 will require some manual work. Windows is currently not supported.
 
-1. Install prerequisites `cmake` and `libelf`:
+1. Install prerequisites `cmake`, `ninja` and `libelf`:
     ```
-    sudo apt-get install cmake libelf-dev  # Ubuntu
-    sudo yum install cmake3 libelf-dev     # Centos
-    ```
-
-2. Choose directories for building and deployment:
-    ```
-    <source-dir>  location of your repo copy,     e.g. /home/jan/or1kiss
-    <build-dir>   location to store object files, e.g. /home/jan/or1kiss/BUILD
-    <install-dir> output directory for binaries,  e.g. /opt/or1kiss
+    sudo apt-get install cmake ninja-build libelf-dev  # Ubuntu
+    sudo dnf install cmake ninja-build elfutils-libelf-devel  # Fedora, RHEL
     ```
 
-3. Configure and build the project using `cmake`. Two config options exist:
-    * `-DOR1KISS_BUILD_SIM=[ON|OFF]`: build the standalone simulator (default: `ON`)
-    * `-DOR1KISS_BUILD_SW=[ON|OFF]` : build sample software (default: `OFF`,
-                                      requires `or1k-elf-gcc`)
-
-   Release and debug build configurations are controlled via the regular
-   parameters:
+2. Clone the repository including its submodules:
     ```
-    mkdir -p <build-dir>
-    cd <build-dir>
-    cmake -DCMAKE_INSTALL_PREFIX=<install-dir> -DCMAKE_BUILD_TYPE=RELEASE -DOR1KISS_BUILD_SIM=ON <source-dir>
-    make
-    sudo make install
+    git clone --recursive https://github.com/janweinstock/or1kiss.git
+    cd or1kiss
     ```
 
-4. After installation, the following new files should be present:
+3. Configure, build and test the project using one of the presets:
     ```
-    <install-dir>/bin/or1kiss        # standalone simulator
-    <install-dir>/lib/libor1kiss.a   # simulator library
-    <install-dir>/include/or1kiss.h  # header files
-    <install-dir>/sw                 # sample applications (optional)
+    cmake --workflow --preset gcc-release
     ```
+   Each preset builds into `BUILD/<preset>/.BUILD` and installs to
+   `BUILD/<preset>`. Use `cmake --list-presets` to get a list of all presets:
 
-5. Update your environment so that other projects can reference your build:
+    | Preset          | Description                                        |
+    | --------------- | -------------------------------------------------- |
+    | `gcc-release`   | optimized build using gcc                          |
+    | `gcc-debug`     | debug build using gcc                              |
+    | `gcc-asan`      | gcc build with address sanitizer                   |
+    | `gcc-tsan`      | gcc build with thread sanitizer                    |
+    | `gcc-ubsan`     | gcc build with undefined behavior sanitizer        |
+    | `gcc-coverage`  | gcc debug build that collects code coverage        |
+    | `clang-release` | optimized build using clang                        |
+    | `clang-debug`   | debug build using clang                            |
+    | `clang-tidy`    | clang debug build that runs `clang-tidy`           |
+
+   Debug builds are intended for developers that use `or1kiss` within their
+   own simulator and want to track down bugs. They operate around 4x slower
+   than optimized release builds and should therefore not be used in
+   "productive" environments.
+
+4. Alternatively, configure and build manually. The following options exist:
+    * `-DOR1KISS_BUILD_SIM=[ON|OFF]`: build the standalone simulator
+      (default: `ON`)
+    * `-DOR1KISS_BUILD_TESTS=[ON|OFF]`: build unit tests and sample software
+      (default: `OFF`, sample software requires `or1k-elf-gcc`)
+    * `-DOR1KISS_COVERAGE=[ON|OFF]`: collect code coverage data
+      (default: `OFF`)
+    * `-DOR1KISS_LINTER=<linter>`: code linter to run during the build, e.g.
+      `clang-tidy` (default: none)
+
     ```
-    export OR1KISS_HOME=<install-dir>
+    cmake -B <build-dir> -DCMAKE_BUILD_TYPE=RELEASE -DCMAKE_INSTALL_PREFIX=<install-dir> .
+    cmake --build <build-dir>
+    cmake --install <build-dir>
+    ```
+   Besides the regular build types, `ASAN`, `TSAN` and `UBSAN` are available
+   for building with sanitizers.
+
+5. After installation, the following new files should be present:
+    ```
+    <install-dir>/bin/or1kiss                   # standalone simulator
+    <install-dir>/lib/libor1kiss.a              # simulator library
+    <install-dir>/lib/cmake/or1kiss-config.cmake  # cmake package
+    <install-dir>/include/or1kiss.h             # header files
+    <install-dir>/sw                            # sample applications (optional)
     ```
 
 ----
-## Maintaining Multiple Builds
-Debug builds (i.e. `-DCMAKE_BUILD_TYPE=DEBUG`) are intended for developers
-that use `or1kiss` within their own simulator and want to track down bugs.
-However, these builds operate 4x slower than optimized release builds and
-should therefore not be used in "productive" environments. To maintain both
-builds from a single source repository, try the following:
+## Using or1kiss in Your Project
+The installation provides a `cmake` package that exports the `or1kiss` target:
 ```
-git clone https://github.com/janweinstock/or1kiss.git && cd or1kiss
-home=$PWD
-for type in "DEBUG" "RELEASE"; do
-    install="$home/BUILD/$type"
-    build="$home/BUILD/$type/BUILD"
-    mkdir -p $build && cd $build
-    cmake -DCMAKE_BUILD_TYPE=$type -DCMAKE_INSTALL_PREFIX=$install $home
-    make install
-done
+find_package(or1kiss REQUIRED)
+target_link_libraries(<your-target> or1kiss)
 ```
-Afterwards, you can use an environment variable (e.g. `OR1KISS_HOME`) to point
-to the build you want to use:
-* `export OR1KISS_HOME=(...)/or1kiss/BUILD/DEBUG` for the debug build or
-* `export OR1KISS_HOME=(...)/or1kiss/BUILD/RELEASE` for the release build
+Point `cmake` to your installation by passing `-Dor1kiss_DIR=<install-dir>/lib/cmake`
+or by adding `<install-dir>` to `CMAKE_PREFIX_PATH`. Alternatively, you can add
+the repository to your project using `add_subdirectory` and link against the
+same target.
 
 ----
-## Testing the Standalone Simulator
-If you have built the sample software (`-DOR1KISS_BUILD_SW=ON`), you use it to test the
-standalone simulator, e.g.:
+## Tests
+Tests are built when `OR1KISS_BUILD_TESTS` is enabled, which is the case for
+all presets. They can be run using `ctest`:
 ```
-$OR1KISS_HOME/bin/or1kiss -e $OR1KISS_HOME/sw/dhrystone.elf
-$OR1KISS_HOME/bin/or1kiss -e $OR1KISS_HOME/sw/whetstone.elf
-$OR1KISS_HOME/bin/or1kiss -e $OR1KISS_HOME/sw/coremark.elf
+ctest --preset gcc-release           # after building the preset, or
+ctest --test-dir <build-dir>         # for manual builds
 ```
+* `unit/*` tests run on the host and cover instruction decoding, disassembly,
+  integer and floating point instructions, exceptions, interrupts, tick timer,
+  MMU, ELF loader and the gdb stub.
+* `sw/*` tests run `coremark`, `dhrystone` and `whetstone` in the standalone
+  simulator and check their output. They are cross-compiled during the build,
+  which requires `or1k-elf-gcc` to be in your `PATH`; otherwise these tests are
+  skipped. Prebuilt toolchains are available from the
+  [OpenRISC toolchain releases](https://github.com/stffrdhrn/or1k-toolchain-build/releases).
+
+Source code is formatted using `clang-format`; run `./utils/format.py -i` to
+format all sources or `./utils/format.py -n` to check them.
+
+----
+## Running the Standalone Simulator
+The sample software gets installed alongside the standalone simulator and can
+be used to try it out, e.g. using the `gcc-release` preset:
+```
+cd BUILD/gcc-release
+bin/or1kiss -e sw/dhrystone.elf
+bin/or1kiss -e sw/whetstone.elf
+bin/or1kiss -e sw/coremark.elf
+```
+The simulator forwards the exit code of the simulated program.
+
 For example, the output for `coremark` should look similar to this:
 ```
 2K performance run parameters for coremark.
@@ -141,13 +176,13 @@ debugging target software. To run the simulator as a gdb target, use the
 following as an example:
 
 ```
-$OR1KISS_HOME/bin/or1kiss -e $OR1KISS_HOME/sw/dhrystone.elf -p 44044
+bin/or1kiss -e sw/dhrystone.elf -p 44044
 ```
 This opens a local TCP port on `localhost:44044` that GDB can connect to:
 ```
-or1k-elf-gdb $OR1KISS_HOME/sw/dhrystone.elf
+or1k-elf-gdb sw/dhrystone.elf
 (gdb) target remote :44044
-(gdb) run
+(gdb) continue
 ```
 
 ----
@@ -156,7 +191,7 @@ Additionally, debugging can also be done via instruction tracing. In order to
 get a transaction trace for the first <N> instructions, invoke `or1kiss` like
 this:
 ```
-$OR1KISS_HOME/bin/or1kiss -e $OR1KISS_HOME/sw/dhrystone.elf -t trace.txt -i <N>
+bin/or1kiss -e sw/dhrystone.elf -t trace.txt -i <N>
 ```
 The generated instruction trace can be compared to `or1ksim` traces and should
 look like this:
@@ -171,7 +206,7 @@ S 00010eb0: 15000000 l.nop   0                                      flag: 1
 ...
 ```
 
-These traces can grow huge quite quickely, so make sure to limit the number of
+These traces can grow huge quite quickly, so make sure to limit the number of
 instructions using the `-i <N>` command line switch. Tracing can also be
 toggled on and off by the target software itself. This can be useful if code
 needs tracing that executes only after some time. To toggle runtime tracing
