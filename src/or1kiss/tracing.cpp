@@ -59,7 +59,7 @@ void or1k::do_trace(const instruction* insn) {
                       *insn->src2, " ");
         break;
     default:
-        if ((insn->dest >= gpr) && (insn->dest < (gpr + sizeof(gpr)))) {
+        if ((insn->dest >= gpr) && (insn->dest < (gpr + 32))) {
             n += snprintf(buffer + n, sizeof(buffer) - n,
                           "r%-10" PRIdPTR "= %08" PRIx32 " ", insn->dest - gpr,
                           *insn->dest);
@@ -68,7 +68,9 @@ void or1k::do_trace(const instruction* insn) {
         break;
     }
 
-    sprintf(buffer + n, " flag: %c", (m_status & SR_F) ? '1' : '0');
+    n = min<int>(n, sizeof(buffer) - 1);
+    snprintf(buffer + n, sizeof(buffer) - n, " flag: %c",
+             (m_status & SR_F) ? '1' : '0');
     if (!m_user_trace_stream)
         m_user_trace_stream = &std::cerr;
     *m_user_trace_stream << buffer << std::endl;
