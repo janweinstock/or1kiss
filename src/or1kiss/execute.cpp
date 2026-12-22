@@ -943,23 +943,33 @@ void or1k::execute_orfpx32_madd(instruction* ci) {
     float* dest = reinterpret_cast<float*>(&m_fmac.lo);
 
     setup_fp_round_mode();
-    *dest += *src1 + *src2;
+    *dest += *src1 * *src2;
     reset_fp_round_mode();
     reset_fp_flags(*dest);
 }
 
 void or1k::execute_orfpx32_itof(instruction* ci) {
-    u32* a = ci->src1;
+    s32* a = reinterpret_cast<s32*>(ci->src1);
     float* d = reinterpret_cast<float*>(ci->dest);
 
+    setup_fp_round_mode();
     *d = *a;
+    reset_fp_round_mode();
 }
 
 void or1k::execute_orfpx32_ftoi(instruction* ci) {
     float* a = reinterpret_cast<float*>(ci->src1);
-    u32* d = ci->dest;
+    s32* d = reinterpret_cast<s32*>(ci->dest);
 
-    *d = *a;
+    // Conversion always truncates; values that do not fit saturate
+    if (std::isnan(*a))
+        *d = 0;
+    else if (*a >= 2147483648.0f)
+        *d = INT32_MAX;
+    else if (*a < -2147483648.0f)
+        *d = INT32_MIN;
+    else
+        *d = static_cast<s32>(*a);
 }
 
 void or1k::execute_orfpx32_sfeq(instruction* ci) {
@@ -1132,7 +1142,7 @@ void or1k::execute_orfpx64_madd(instruction* ci) {
     src2.lo = *(ci->src2 + 0);
 
     setup_fp_round_mode();
-    m_fmac.d = src1.d - src2.d;
+    m_fmac.d += src1.d * src2.d;
 
     reset_fp_round_mode();
     reset_fp_flags(m_fmac.d);
@@ -1146,7 +1156,9 @@ void or1k::execute_orfpx64_itof(instruction* ci) {
     src1.hi = *(ci->src1 + a);
     src1.lo = *(ci->src1 + 0);
 
+    setup_fp_round_mode();
     dest.d = src1.i;
+    reset_fp_round_mode();
 
     *(ci->dest + d) = dest.hi;
     *(ci->dest + 0) = dest.lo;
@@ -1160,7 +1172,15 @@ void or1k::execute_orfpx64_ftoi(instruction* ci) {
     src1.hi = *(ci->src1 + a);
     src1.lo = *(ci->src1 + 0);
 
-    dest.i = src1.d;
+    // Conversion always truncates; values that do not fit saturate
+    if (std::isnan(src1.d))
+        dest.i = 0;
+    else if (src1.d >= 9223372036854775808.0)
+        dest.i = INT64_MAX;
+    else if (src1.d < -9223372036854775808.0)
+        dest.i = INT64_MIN;
+    else
+        dest.i = static_cast<s64>(src1.d);
 
     *(ci->dest + d) = dest.hi;
     *(ci->dest + 0) = dest.lo;

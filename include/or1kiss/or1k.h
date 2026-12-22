@@ -329,6 +329,9 @@ private:
     void setup_fp_round_mode();
     void reset_fp_round_mode();
 
+    template <typename T>
+    void update_fp_flags(T result);
+
     void reset_fp_flags(float result);
     void reset_fp_flags(double result);
 
@@ -746,6 +749,9 @@ inline bool or1k::is_decode_cache_off() const {
 }
 
 inline void or1k::setup_fp_round_mode() {
+    // Drop exceptions left over from previous host calculations
+    feclearexcept(FE_ALL_EXCEPT);
+
     // Setup rounding mode
     m_fp_round_mode = fegetround();
     u32 rounding_mode = m_fpcfg & 0x6;
@@ -771,98 +777,40 @@ inline void or1k::reset_fp_round_mode() {
     fesetround(m_fp_round_mode);
 }
 
-inline void or1k::reset_fp_flags(float result) {
-    // Clear flags
+template <typename T>
+inline void or1k::update_fp_flags(T result) {
+    u32 flags = 0;
+
+    if (result == 0)
+        flags |= FPS_ZF;
+    if (std::isinf(result))
+        flags |= FPS_INF;
+    if (std::isnan(result))
+        flags |= FPS_QNF;
+
+    int raised = fetestexcept(FE_OVERFLOW | FE_UNDERFLOW | FE_DIVBYZERO);
+    if (raised & FE_OVERFLOW)
+        flags |= FPS_OV;
+    if (raised & FE_UNDERFLOW)
+        flags |= FPS_UNF;
+    if (raised & FE_DIVBYZERO)
+        flags |= FPS_DZF;
+
     m_fpcfg &= ~(FPS_ZF | FPS_INF | FPS_QNF | FPS_OV | FPS_UNF | FPS_DZF);
+    m_fpcfg |= flags;
 
-    // Test Zero
-    if (result == 0.0f) {
-        m_fpcfg |= FPS_ZF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
+    // The exception must be raised only once, no matter how many flags
+    // have been set, otherwise the saved context gets overwritten.
+    if (flags && (m_fpcfg & FPS_FPEE))
+        exception(EX_FP);
+}
 
-    // Test Infinity
-    if (isinff(result)) {
-        m_fpcfg |= FPS_INF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test NaN
-    if (isnanf(result)) {
-        m_fpcfg |= FPS_QNF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test Overflow
-    if (fetestexcept(FE_OVERFLOW)) {
-        m_fpcfg |= FPS_OV;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test Underflow
-    if (fetestexcept(FE_UNDERFLOW)) {
-        m_fpcfg |= FPS_UNF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test Division by Zero
-    if (fetestexcept(FE_DIVBYZERO)) {
-        m_fpcfg |= FPS_DZF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
+inline void or1k::reset_fp_flags(float result) {
+    update_fp_flags(result);
 }
 
 inline void or1k::reset_fp_flags(double result) {
-    // Clear flags
-    m_fpcfg &= ~(FPS_ZF | FPS_INF | FPS_QNF | FPS_OV | FPS_UNF | FPS_DZF);
-
-    // Test Zero
-    if (result == 0.0) {
-        m_fpcfg |= FPS_ZF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test Infinity
-    if (isinf(result)) {
-        m_fpcfg |= FPS_INF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test NaN
-    if (isnan(result)) {
-        m_fpcfg |= FPS_QNF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test Overflow
-    if (fetestexcept(FE_OVERFLOW)) {
-        m_fpcfg |= FPS_OV;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test Underflow
-    if (fetestexcept(FE_UNDERFLOW)) {
-        m_fpcfg |= FPS_UNF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
-
-    // Test Division by Zero
-    if (fetestexcept(FE_DIVBYZERO)) {
-        m_fpcfg |= FPS_DZF;
-        if (m_fpcfg & FPS_FPEE)
-            exception(EX_FP);
-    }
+    update_fp_flags(result);
 }
 
 inline bool or1k::breaks_quantum(const instruction* insn) {

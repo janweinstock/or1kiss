@@ -170,6 +170,17 @@ static opcode decode_mac(u32 insn) {
 // FPU instructions
 static opcode decode_fpx(u32 insn) {
     u32 opcode = insn & 0xff;
+
+    // Double precision operands live in register pairs (rX, rX+1) or
+    // (rX, rX+2), which must not reach beyond the last register.
+    if ((opcode & 0xf0) == 0x10) {
+        if ((bits32(insn, 25, 21) + 1 + bit32(insn, 10) > 31) ||
+            (bits32(insn, 20, 16) + 1 + bit32(insn, 9) > 31) ||
+            (bits32(insn, 15, 11) + 1 + bit32(insn, 8) > 31)) {
+            return INVALID_OPCODE;
+        }
+    }
+
     switch (opcode) {
     case 0x0:
         return ORFPX32_ADD;
