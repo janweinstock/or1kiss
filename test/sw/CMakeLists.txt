@@ -35,6 +35,7 @@ set(sw_programs coremark dhrystone whetstone)
 
 foreach(prog ${sw_programs})
     list(APPEND sw_elfs ${sw_bin}/${prog}/${prog}.elf)
+    list(APPEND sw_elfs ${sw_bin}/${prog}/${prog}-long.elf)
 endforeach()
 
 include(ExternalProject)
@@ -59,3 +60,14 @@ foreach(prog ${sw_programs})
     set_tests_properties(sw/${prog} PROPERTIES ENVIRONMENT "${OR1KISS_ENVVAR}")
     set_tests_properties(sw/${prog} PROPERTIES TIMEOUT 300)
 endforeach()
+
+# The long running variants produce valid benchmark results, but take too
+# much time to be run as tests: use "cmake --build <dir> --target benchmark"
+foreach(prog ${sw_programs})
+    list(APPEND sw_benchmarks COMMAND $<TARGET_FILE:or1kiss-sim>
+                              -e ${sw_bin}/${prog}/${prog}-long.elf)
+endforeach()
+
+add_custom_target(benchmark ${sw_benchmarks}
+                  DEPENDS or1kiss-sim or1kiss-sw
+                  USES_TERMINAL VERBATIM)

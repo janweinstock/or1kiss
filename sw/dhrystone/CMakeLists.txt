@@ -16,10 +16,17 @@
  #                                                                            #
  ##############################################################################
 
-add_executable(dhrystone dhry_1.c dhry_2.c gettimeofday.c)
-target_compile_definitions(dhrystone PRIVATE -DTIME)
-target_compile_options(dhrystone PRIVATE -Wno-implicit-function-declaration)
-target_compile_options(dhrystone PRIVATE -Wno-implicit-int)
-set_target_properties(dhrystone PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
+# dhrystone needs to run for at least two seconds to produce a valid result,
+# the regular variant is kept short and is only used for testing
+function(add_dhrystone name runs)
+    add_executable(${name} dhry_1.c dhry_2.c gettimeofday.c)
+    target_compile_definitions(${name} PRIVATE -DTIME)
+    target_compile_definitions(${name} PRIVATE -DNUMBER_OF_RUNS=${runs})
+    target_compile_options(${name} PRIVATE -Wno-implicit-function-declaration)
+    target_compile_options(${name} PRIVATE -Wno-implicit-int)
+    set_target_properties(${name} PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
+    install(TARGETS ${name} DESTINATION sw)
+endfunction()
 
-install(TARGETS dhrystone DESTINATION sw)
+add_dhrystone(dhrystone 100000)
+add_dhrystone(dhrystone-long 2000000)

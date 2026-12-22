@@ -16,8 +16,15 @@
  #                                                                            #
  ##############################################################################
 
-add_executable(whetstone whetstone.c gettimeofday.c)
-target_compile_definitions(whetstone PRIVATE -DPRINTOUT)
-target_link_libraries(whetstone m)
+# time is measured in seconds, so whetstone needs to run for a while to
+# produce an accurate result; the regular variant is only used for testing
+function(add_whetstone name loops)
+    add_executable(${name} whetstone.c gettimeofday.c)
+    target_compile_definitions(${name} PRIVATE -DPRINTOUT)
+    target_compile_definitions(${name} PRIVATE -DNUMBER_OF_LOOPS=${loops})
+    target_link_libraries(${name} m)
+    install(TARGETS ${name} DESTINATION sw)
+endfunction()
 
-install(TARGETS whetstone DESTINATION sw)
+add_whetstone(whetstone 100)
+add_whetstone(whetstone-long 1000)
