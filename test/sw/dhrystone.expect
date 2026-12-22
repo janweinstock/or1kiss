@@ -1,0 +1,23 @@
+Execution starts, 100000 runs through Dhrystone
+Execution ends
+Int_Glob:            5
+Bool_Glob:           1
+Ch_1_Glob:           A
+Ch_2_Glob:           B
+Arr_1_Glob[8]:       7
+Arr_2_Glob[8][7]:    100010
+  Discr:             0
+  Enum_Comp:         2
+  Int_Comp:          17
+  Str_Comp:          DHRYSTONE PROGRAM, SOME STRING
+  Discr:             0
+  Enum_Comp:         1
+  Int_Comp:          18
+  Str_Comp:          DHRYSTONE PROGRAM, SOME STRING
+Int_1_Loc:           5
+Int_2_Loc:           13
+Int_3_Loc:           7
+Enum_Loc:            1
+Str_1_Loc:           DHRYSTONE PROGRAM, 1'ST STRING
+Str_2_Loc:           DHRYSTONE PROGRAM, 2'ND STRING
+(or1kiss) silent exit(0)

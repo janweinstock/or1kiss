@@ -1,0 +1,8 @@
+CoreMark Size    : 666
+Iterations       : 100
+seedcrc          : 0xe9f5
+[0]crclist       : 0xe714
+[0]crcmatrix     : 0x1fd7
+[0]crcstate      : 0x8e3a
+[0]crcfinal      : 0x988c
+(or1kiss) silent exit(0)

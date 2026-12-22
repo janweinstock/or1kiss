@@ -51,7 +51,11 @@ ExternalProject_Add(or1kiss-sw
 install(PROGRAMS ${sw_elfs} DESTINATION sw)
 
 foreach(prog ${sw_programs})
-    add_test(NAME sw/${prog} COMMAND or1kiss-sim -e ${sw_bin}/${prog}/${prog}.elf)
+    add_test(NAME sw/${prog}
+             COMMAND ${CMAKE_COMMAND} -DSIM=$<TARGET_FILE:or1kiss-sim>
+                     -DELF=${sw_bin}/${prog}/${prog}.elf
+                     -DEXPECT=${CMAKE_CURRENT_SOURCE_DIR}/${prog}.expect
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/check.cmake)
     set_tests_properties(sw/${prog} PROPERTIES ENVIRONMENT "${OR1KISS_ENVVAR}")
     set_tests_properties(sw/${prog} PROPERTIES TIMEOUT 300)
 endforeach()
