@@ -209,15 +209,15 @@ constexpr u32 sub(u32 d, u32 a, u32 b) {
 }
 
 // and, or and xor are reserved words in c++
-constexpr u32 and_(u32 d, u32 a, u32 b) {
+constexpr u32 land(u32 d, u32 a, u32 b) {
     return rdab(0x38, d, a, b, 0x003);
 }
 
-constexpr u32 or_(u32 d, u32 a, u32 b) {
+constexpr u32 lor(u32 d, u32 a, u32 b) {
     return rdab(0x38, d, a, b, 0x004);
 }
 
-constexpr u32 xor_(u32 d, u32 a, u32 b) {
+constexpr u32 lxor(u32 d, u32 a, u32 b) {
     return rdab(0x38, d, a, b, 0x005);
 }
 

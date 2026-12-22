@@ -183,9 +183,9 @@ TEST_F(alu, sub) {
 }
 
 TEST_F(alu, logic) {
-    EXPECT_EQ(run(insn::and_, 0xff00ff00, 0x0ff00ff0), 0x0f000f00);
-    EXPECT_EQ(run(insn::or_, 0xff00ff00, 0x0ff00ff0), 0xfff0fff0);
-    EXPECT_EQ(run(insn::xor_, 0xff00ff00, 0x0ff00ff0), 0xf0f0f0f0);
+    EXPECT_EQ(run(insn::land, 0xff00ff00, 0x0ff00ff0), 0x0f000f00);
+    EXPECT_EQ(run(insn::lor, 0xff00ff00, 0x0ff00ff0), 0xfff0fff0);
+    EXPECT_EQ(run(insn::lxor, 0xff00ff00, 0x0ff00ff0), 0xf0f0f0f0);
 
     // immediates of l.andi and l.ori are zero extended
     EXPECT_EQ(run_imm(insn::andi, 0xffffffff, 0xff00u), 0x0000ff00);

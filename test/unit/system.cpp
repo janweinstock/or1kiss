@@ -796,7 +796,7 @@ TEST(utils, exception) {
         EXPECT_EQ(ex.get_exit_code(), EXIT_FAILURE);
         EXPECT_THAT(ex.what(), HasSubstr("something failed: 42"));
 
-        or1kiss::exception copy(ex);
+        or1kiss::exception copy(ex); // NOLINT: copying is intended
         EXPECT_STREQ(copy.get_msg(), ex.get_msg());
         EXPECT_STREQ(copy.what(), ex.what());
     }

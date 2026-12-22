@@ -68,6 +68,9 @@ public:
         // server might not be listening yet, so retry for a while
         for (int i = 0; i < 5000 && m_fd < 0; i++) {
             int fd = socket(AF_INET, SOCK_STREAM, 0);
+            if (fd < 0)
+                break;
+
             if (connect(fd, (struct sockaddr*)&addr, sizeof(addr)) == 0) {
                 m_fd = fd;
             } else {

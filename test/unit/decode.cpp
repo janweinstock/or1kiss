@@ -28,7 +28,7 @@ struct insn_info {
 };
 
 // instruction words have been generated using the binutils assembler
-static const insn_info g_insns[] = {
+static const insn_info INSNS[] = {
     { 0x15000000, ORBIS32_NOP, "l.nop   0" },
     { 0x15000001, ORBIS32_NOP, "l.nop   0x1" },
     { 0xb4640011, ORBIS32_MFSPR, "l.mfspr r3,r4,0x11" },
@@ -147,7 +147,7 @@ static const insn_info g_insns[] = {
 };
 
 TEST(decode, opcodes) {
-    for (const insn_info& info : g_insns)
+    for (const insn_info& info : INSNS)
         EXPECT_EQ(decode(info.insn), info.op) << info.text;
 }
 
@@ -176,7 +176,7 @@ TEST(decode, custom) {
 }
 
 TEST(disasm, instructions) {
-    for (const insn_info& info : g_insns)
+    for (const insn_info& info : INSNS)
         EXPECT_EQ(disassemble(info.insn), info.text);
 }
 
@@ -222,9 +222,9 @@ TEST(decode, encoders) {
     EXPECT_EQ(insn::add(3, 4, 5), 0xe0642800);
     EXPECT_EQ(insn::addc(3, 4, 5), 0xe0642801);
     EXPECT_EQ(insn::sub(3, 4, 5), 0xe0642802);
-    EXPECT_EQ(insn::and_(3, 4, 5), 0xe0642803);
-    EXPECT_EQ(insn::or_(3, 4, 5), 0xe0642804);
-    EXPECT_EQ(insn::xor_(3, 4, 5), 0xe0642805);
+    EXPECT_EQ(insn::land(3, 4, 5), 0xe0642803);
+    EXPECT_EQ(insn::lor(3, 4, 5), 0xe0642804);
+    EXPECT_EQ(insn::lxor(3, 4, 5), 0xe0642805);
     EXPECT_EQ(insn::cmov(3, 4, 5), 0xe064280e);
     EXPECT_EQ(insn::ff1(3, 4), 0xe064000f);
     EXPECT_EQ(insn::fl1(3, 4), 0xe064010f);
