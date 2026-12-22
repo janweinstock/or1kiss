@@ -67,14 +67,16 @@ void rsp::open(unsigned short port) {
 
     // Start listening
     if (listen(m_socket, 1) == -1)
-        OR1KISS_ERROR("Listening for connections failed (%s)");
+        OR1KISS_ERROR("Listening for connections failed (%s)",
+                      strerror(errno));
 
     // Show output
     std::cout << "or1kiss: listening on port " << port << "... " << std::flush;
 
     // Accept client on socket
-    socklen_t addrlen = sizeof(struct sockaddr_in);
-    struct sockaddr* paddr = reinterpret_cast<struct sockaddr*>(&m_addr);
+    struct sockaddr_in peer;
+    socklen_t addrlen = sizeof(peer);
+    struct sockaddr* paddr = reinterpret_cast<struct sockaddr*>(&peer);
     if ((m_connection = accept(m_socket, paddr, &addrlen)) == -1)
         OR1KISS_ERROR("Error connecting to client (%s)", strerror(errno));
 
@@ -89,32 +91,45 @@ void rsp::open(unsigned short port) {
 }
 
 void rsp::close() {
-    if (is_open()) {
-        ::close(m_connection);
-        ::close(m_socket);
-        m_connection = -1;
-        m_socket = -1;
-    }
+    int connection = m_connection.exchange(-1);
+    if (connection != -1)
+        ::close(connection);
+
+    int socket = m_socket.exchange(-1);
+    if (socket != -1)
+        ::close(socket);
+}
+
+// Shuts down the connection without releasing its file descriptor, so that
+// another thread that is currently blocked in recv gets to notice.
+void rsp::disconnect() {
+    int connection = m_connection;
+    if (connection != -1)
+        ::shutdown(connection, SHUT_RDWR);
 }
 
 bool rsp::peek() {
+    int connection = m_connection;
+    if (connection == -1)
+        return false;
+
     fd_set in;
     struct timeval timeout;
 
     FD_ZERO(&in);
-    FD_SET(m_connection, &in);
+    FD_SET(connection, &in);
 
     timeout.tv_sec = 0;
     timeout.tv_usec = 0;
 
-    return select(m_connection + 1, &in, NULL, NULL, &timeout) > 0;
+    return select(connection + 1, &in, NULL, NULL, &timeout) > 0;
 }
 
 char rsp::recv_char() {
     char c;
     switch (::recv(m_connection, &c, sizeof(c), 0)) {
     case -1:
-        OR1KISS_ERROR("Error receiving data (%d)", strerror(errno));
+        OR1KISS_ERROR("Error receiving data (%s)", strerror(errno));
     case 0:
         close();
         return 0;
@@ -203,34 +218,20 @@ void rsp::send(const string& s) {
 }
 
 void rsp::send(const char* fmt, ...) {
-    if (m_connection == -1)
-        OR1KISS_ERROR("No socket connection established");
-
     va_list args;
     va_start(args, fmt);
-    int len = std::vsnprintf(NULL, 0, fmt, args) + 1;
+    int len = std::vsnprintf(NULL, 0, fmt, args);
     va_end(args);
 
-    char* packet = new char[len + 4];
-    packet[0] = '$';
+    if (len < 0)
+        OR1KISS_ERROR("Error formatting packet '%s'", fmt);
 
+    vector<char> buffer(len + 1);
     va_start(args, fmt);
-    std::vsnprintf(packet + 1, len + 1, fmt, args);
+    std::vsnprintf(buffer.data(), buffer.size(), fmt, args);
     va_end(args);
 
-    int sum = checksum(packet + 1);
-    packet[len + 1] = '#';
-    packet[len + 2] = int2char((sum >> 4) & 0xf);
-    packet[len + 3] = int2char((sum >> 0) & 0xf);
-    packet[len + 4] = '\0';
-
-    if (m_trace)
-        std::cout << "(or1kiss::rsp) >> " << packet << std::endl;
-
-    // Send packet
-    ::send(m_connection, packet, len + 4, 0);
-
-    delete[] packet;
+    send(string(buffer.data(), len));
 }
 
 } // namespace or1kiss

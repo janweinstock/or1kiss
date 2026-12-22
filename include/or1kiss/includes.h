@@ -23,6 +23,7 @@
 #error Please compile with c++11
 #endif
 
+#include <atomic>
 #include <string>
 #include <vector>
 #include <algorithm>

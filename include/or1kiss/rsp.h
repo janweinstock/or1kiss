@@ -31,8 +31,8 @@ class rsp
 {
 private:
     bool m_trace;
-    int m_socket;
-    int m_connection;
+    std::atomic<int> m_socket;
+    std::atomic<int> m_connection;
     struct sockaddr_in m_addr;
 
 public:
@@ -48,6 +48,7 @@ public:
 
     void open(unsigned short);
     void close();
+    void disconnect();
 
     bool peek();
 
