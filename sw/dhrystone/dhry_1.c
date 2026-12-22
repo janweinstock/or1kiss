@@ -55,7 +55,7 @@ struct tms      time_info;
                 /* Measurements should last at least about 2 seconds */
 #endif
 #ifdef TIME
-extern long     time();
+#include <time.h> /* JW: time_t is not necessarily a long */
                 /* see library function "time"  */
 #define Too_Small_Time 2
                 /* Measurements should last at least 2 seconds */
@@ -84,7 +84,7 @@ main ()
         Str_30          Str_1_Loc;
         Str_30          Str_2_Loc;
   REG   int             Run_Index;
-  REG   int             Number_Of_Runs = 100000; /* JW */
+  REG   int             Number_Of_Runs = NUMBER_OF_RUNS; /* JW */
 
   /* Initializations */
 
@@ -140,7 +140,7 @@ main ()
   Begin_Time = (long) time_info.tms_utime;
 #endif
 #ifdef TIME
-  Begin_Time = time ( (long *) 0);
+  Begin_Time = (long) time (0);
 #endif
 
   for (Run_Index = 1; Run_Index <= Number_Of_Runs; ++Run_Index)
@@ -198,7 +198,7 @@ main ()
   End_Time = (long) time_info.tms_utime;
 #endif
 #ifdef TIME
-  End_Time = time ( (long *) 0);
+  End_Time = (long) time (0);
 #endif
 
   printf ("Execution ends\n");
